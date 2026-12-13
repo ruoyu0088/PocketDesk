@@ -1,6 +1,6 @@
 {
   "port": 5789,
-  "city": "",
+  "weather_city": "",
   "slots": [
     "01_cyber_grid.json",
     "02_neon_rings.json",

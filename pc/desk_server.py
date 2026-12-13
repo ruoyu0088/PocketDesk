@@ -1415,7 +1415,7 @@ def make_handler(telemetry: DeskTelemetry, macros: MacroManager, layouts: Layout
                         name = fn
                         try:
                             with open(fp, "r", encoding="utf-8") as f:
-                                name = str(json.load(f).get("name", fn))
+                                name = json.load(f).get("name", fn)
                         except Exception:
                             pass
                         files.append({"file": fn, "name": name})

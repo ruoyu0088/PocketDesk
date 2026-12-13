@@ -822,7 +822,7 @@ let showProcBarPreview = true;
 function toggleProcBarPreview() {
   showProcBarPreview = !showProcBarPreview;
   const btn = document.getElementById('btnProcBar');
-  btn.textContent = showProcBarPreview ? '📊 进程百分比条: 显示' : '📊 进程百分比条: 隐藏';
+  btn.textContent = showProcBarPreview ? uiT('procBarOn') : uiT('procBarOff');
   btn.className = showProcBarPreview ? 'btn' : 'btn warn';
   drawPreview();
 }
@@ -863,7 +863,7 @@ function switchTab(id, el) {
 function toggleAutoCycle() {
   autoCycle = !autoCycle;
   const btn = document.getElementById('btnAutoCycle');
-  btn.textContent = autoCycle ? '❚❚ 自动轮播预览: 开 (6s)' : '▶ 自动轮播预览: 关';
+  btn.textContent = autoCycle ? uiT('cycleOn') : uiT('cycleOff');
   btn.className = autoCycle ? 'btn warn' : 'btn';
   clearInterval(autoCycleTimer);
   if (autoCycle) {
@@ -898,7 +898,7 @@ function renderPagePills() {
     const keyLbl = (num === 10) ? '0' : String(num);
     const div = document.createElement('div');
     div.className = 'pill' + (!previewOverrideSpec && num === currentPage ? ' active' : '');
-    div.textContent = '[' + keyLbl + '] ' + (p.name || ('P' + num));
+    div.textContent = '[' + keyLbl + '] ' + (resolveI18n(p.name) || ('P' + num));
     div.onclick = () => selectPage(num);
     box.appendChild(div);
   });
@@ -1230,12 +1230,12 @@ function extractAndPreviewAiJson() {
   }
   const pretty = JSON.stringify(obj, null, 2);
   document.getElementById('aiExtractedJson').value = pretty;
-  badge.textContent = '✓ 已提取：' + (obj.name || '未命名') + ' (' + obj.widgets.length + ' 个组件)';
+  badge.textContent = '✓ 已提取：' + (resolveI18n(obj.name) || '未命名') + ' (' + obj.widgets.length + ' 个组件)';
   badge.style.color = 'var(--green)';
 
   // Live preview immediately on the left 480x854 phone canvas!
   previewOverrideSpec = obj;
-  previewOverrideTitle = 'AI 预览 · ' + (obj.name || '未命名');
+  previewOverrideTitle = 'AI 预览 · ' + (resolveI18n(obj.name) || '未命名');
   renderPagePills();
   drawPreview();
   showToast('✓ 提取成功，已在左侧 480×854 画面实时预览！');
@@ -1296,7 +1296,7 @@ async function previewDashboardFile(file, prefix) {
     try {
       const obj = JSON.parse(res.content);
       previewOverrideSpec = obj;
-      previewOverrideTitle = (prefix ? (prefix + ' · ') : '') + (obj.name || file);
+      previewOverrideTitle = (prefix ? (prefix + ' · ') : '') + (resolveI18n(obj.name) || file);
       renderPagePills();
       drawPreview();
     } catch (e) {}
@@ -1332,7 +1332,7 @@ async function loadSelectedDashboard(alsoPreview = true) {
       try {
         const obj = JSON.parse(res.content);
         previewOverrideSpec = obj;
-        previewOverrideTitle = '预览 · ' + (obj.name || file);
+        previewOverrideTitle = '预览 · ' + (resolveI18n(obj.name) || file);
         renderPagePills();
         drawPreview();
       } catch (e) {}
@@ -2504,15 +2504,7 @@ canvas.addEventListener('click', ev => {
   }
 });
 
-(async function init() {
-  await loadLayouts();
-  await loadConfig();
-  await loadDashboardFileList();
-  await loadCanvasAppList();
-  applyUiLang();
-  await pollState();
-  setInterval(pollState, 1200);
-})();
+// init() moved to bottom of script after all declarations
 
 // ---------------- AI Python Remote Canvas Studio ----------------
 let canvasAppsList = [];
@@ -2974,6 +2966,17 @@ pyTa.addEventListener('keydown', ev => {
   }
 });
 syncPyEditor();
+
+(async function init() {
+  try { applyUiLang(); } catch (e) { console.error(e); }
+  try { await loadLayouts(); } catch (e) { console.error(e); }
+  try { await loadConfig(); } catch (e) { console.error(e); }
+  try { await loadDashboardFileList(); } catch (e) { console.error(e); }
+  try { await loadCanvasAppList(); } catch (e) { console.error(e); }
+  try { applyUiLang(); } catch (e) { console.error(e); }
+  try { await pollState(); } catch (e) { console.error(e); }
+  setInterval(pollState, 1200);
+})();
 </script>
 </body>
 </html>
