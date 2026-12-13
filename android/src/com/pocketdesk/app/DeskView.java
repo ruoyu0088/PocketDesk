@@ -800,19 +800,45 @@ public class DeskView extends View {
                 drawCard(c, cx, cy, cellW, cellH, 10, flashing ? accent : C_CARD_ALT, accent);
                 drawText(c, badge, cx + 8, cy + 17, 13, flashing ? C_BG : accent, Paint.Align.LEFT, true, true);
                 String lbl = mi != null ? mi.label : keyId;
-                drawText(c, trimText(lbl, 5), cx + cellW / 2f, cy + cellH - 7, 15, flashing ? C_BG : C_WHITE, Paint.Align.CENTER, false, false);
+                drawFitText(c, lbl, cx + cellW / 2f, cy + cellH - 7, cellW - 12f, 15f, 11f, flashing ? C_BG : C_WHITE, Paint.Align.CENTER, false, false);
             } else {
                 drawCard(c, cx, cy, cellW, cellH, 16, flashing ? accent : C_CARD, accent);
                 drawCard(c, cx + 12, cy + 14, 72, 32, 8, flashing ? C_BG : C_CARD_ALT, accent);
                 drawText(c, badge, cx + 48, cy + 36, 17, accent, Paint.Align.CENTER, true, true);
                 String typeTag = mi != null ? mi.type.toUpperCase(Locale.US) : "--";
                 drawText(c, typeTag, cx + cellW - 12, cy + 36, 12, flashing ? C_BG : C_MUTED, Paint.Align.RIGHT, true, true);
-                String label = mi != null ? mi.label : "未配置";
-                drawText(c, trimText(label, 6), cx + cellW / 2f, cy + cellH * 0.56f, 24, flashing ? C_BG : C_WHITE, Paint.Align.CENTER, true, false);
-                String desc = mi != null ? mi.desc : "编辑 macros.json";
-                drawText(c, trimText(desc, 10), cx + cellW / 2f, cy + cellH * 0.80f, 14, flashing ? C_BG : C_MUTED, Paint.Align.CENTER, false, false);
+                String label = mi != null ? mi.label : keyId;
+                drawFitText(c, label, cx + cellW / 2f, cy + cellH * 0.56f, cellW - 16f, 24f, 14f, flashing ? C_BG : C_WHITE, Paint.Align.CENTER, true, false);
+                String desc = mi != null ? mi.desc : "";
+                if (!desc.isEmpty()) {
+                    drawFitText(c, desc, cx + cellW / 2f, cy + cellH * 0.80f, cellW - 16f, 14f, 11f, flashing ? C_BG : C_MUTED, Paint.Align.CENTER, false, false);
+                }
             }
         }
+    }
+
+    private void drawFitText(Canvas c, String text, float x, float y, float maxW,
+                             float maxSz, float minSz, int color, Paint.Align align, boolean bold, boolean mono) {
+        if (text == null || text.isEmpty()) return;
+        Paint p = mono ? pMono : pText;
+        p.setFakeBoldText(bold);
+        p.setTextSize(maxSz);
+        float tw = p.measureText(text);
+        float sz = maxSz;
+        if (tw > maxW && tw > 0f) {
+            sz = Math.max(minSz, maxSz * (maxW / tw));
+            p.setTextSize(sz);
+            tw = p.measureText(text);
+        }
+        String out = text;
+        if (tw > maxW) {
+            int end = out.length();
+            while (end > 1 && p.measureText(out.substring(0, end) + "…") > maxW) {
+                end--;
+            }
+            out = out.substring(0, end) + "…";
+        }
+        drawText(c, out, x, y, sz, color, align, bold, mono);
     }
 
     private void drawTimerCard(Canvas c, float x, float y, float w, float h) {
