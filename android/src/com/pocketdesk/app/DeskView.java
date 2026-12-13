@@ -163,9 +163,24 @@ public class DeskView extends View {
     }
 
     public void updateData(DeskData d, Bitmap art, String ep, int latMs) {
-        if (this.data != null && this.data.eq != null && this.data.eq.length > 0 && isCurrentPageEq()) {
-            d.eq = this.data.eq;
-            d.eqPeaks = this.data.eqPeaks;
+        if (this.data != null) {
+            if (this.data.eq != null && this.data.eq.length > 0 && isCurrentPageEq()) {
+                d.eq = this.data.eq;
+                d.eqPeaks = this.data.eqPeaks;
+            }
+            if ((d.macros == null || d.macros.isEmpty()) && this.data.macros != null && !this.data.macros.isEmpty()) {
+                d.macros = this.data.macros;
+            }
+            if ((d.disks == null || d.disks.isEmpty()) && this.data.disks != null && !this.data.disks.isEmpty()) {
+                d.disks = this.data.disks;
+            }
+            if ((d.forecast == null || d.forecast.isEmpty()) && this.data.forecast != null && !this.data.forecast.isEmpty()) {
+                d.forecast = this.data.forecast;
+            }
+            if ((d.topCpu == null || d.topCpu.isEmpty()) && this.data.topCpu != null && !this.data.topCpu.isEmpty()) {
+                d.topCpu = this.data.topCpu;
+                d.topMem = this.data.topMem;
+            }
         }
         this.data = d;
         this.albumArt = art;

@@ -1312,6 +1312,7 @@ class DeskTelemetry:
             "layout_ver": full.get("layout_ver", ""),
             "vars": full.get("vars", {}),
             "nums": full.get("nums", {}),
+            "macros": full.get("macros", {}),
         }
         if "sparkline" in wtypes:
             out["cpu_hist"] = full.get("cpu_hist", [])
@@ -1631,41 +1632,26 @@ def make_handler(telemetry: DeskTelemetry, macros: MacroManager, layouts: Layout
                     if data.get("create_dashboard", True):
                         dash_fn = os.path.basename(str(data.get("dash_file", "")).strip())
                         if not dash_fn:
-                            existing = sorted(f for f in os.listdir(DASHBOARDS_DIR) if f.lower().endswith(".json"))
-                            # Reuse existing dashboard for the same app instead of creating duplicates!
-                            for f in existing:
-                                if f.lower().endswith(f"_py_{clean_app}.json"):
-                                    dash_fn = f
-                                    break
-                                try:
-                                    with open(os.path.join(DASHBOARDS_DIR, f), "r", encoding="utf-8") as rf:
-                                        if json.load(rf).get("canvas_stream") == clean_app:
-                                            dash_fn = f
-                                            break
-                                except Exception:
-                                    pass
-                        if not dash_fn:
-                            existing = [f for f in os.listdir(DASHBOARDS_DIR) if f.lower().endswith(".json")]
-                            max_idx = len(existing)
-                            for f in existing:
-                                parts = f.split("_", 1)
-                                if parts and parts[0].isdigit():
-                                    max_idx = max(max_idx, int(parts[0]))
-                            dash_fn = f"{max_idx + 1:02d}_py_{clean_app}.json"
+                            # Deterministic 1-to-1 filename: py_<app>.json (impossible to create duplicates!)
+                            dash_fn = f"py_{clean_app}.json"
                         if not dash_fn.lower().endswith(".json"):
                             dash_fn += ".json"
                         dash_title = str(data.get("dash_name", "")).strip() or f"PY {clean_app}"
-                        dash_obj = {
-                            "name": dash_title,
-                            "background": "#060910",
-                            "canvas_stream": clean_app,
-                            "widgets": [
-                                {"type": "card", "x": 12, "y": 10, "w": 456, "h": 54, "r": 12, "fill": "#0E1627", "border": "#233352"},
-                                {"type": "text", "x": 26, "y": 44, "size": 21, "color": "#00E5FF", "bold": True, "text": dash_title},
-                                {"type": "text", "x": 454, "y": 43, "size": 15, "color": "#30D158", "align": "right", "mono": True, "text": "CPU {cpu_pct_s} · {time_hm}", "refresh_ms": 1500},
-                                {"type": "remote_canvas", "x": 12, "y": 74, "w": 456, "h": 720, "app": clean_app, "fps": fps},
-                            ],
-                        }
+                        custom_dash = data.get("dash_json")
+                        if isinstance(custom_dash, dict) and isinstance(custom_dash.get("widgets"), list):
+                            dash_obj = custom_dash
+                        else:
+                            dash_obj = {
+                                "name": dash_title,
+                                "background": "#060910",
+                                "canvas_stream": clean_app,
+                                "widgets": [
+                                    {"type": "card", "x": 12, "y": 10, "w": 456, "h": 54, "r": 12, "fill": "#0E1627", "border": "#233352"},
+                                    {"type": "text", "x": 26, "y": 44, "size": 21, "color": "#00E5FF", "bold": True, "text": dash_title},
+                                    {"type": "text", "x": 454, "y": 43, "size": 15, "color": "#30D158", "align": "right", "mono": True, "text": "CPU {cpu_pct_s} · {time_hm}", "refresh_ms": 1500},
+                                    {"type": "remote_canvas", "x": 12, "y": 74, "w": 456, "h": 720, "app": clean_app, "fps": fps},
+                                ],
+                            }
                         with open(os.path.join(DASHBOARDS_DIR, dash_fn), "w", encoding="utf-8") as f:
                             json.dump(dash_obj, f, ensure_ascii=False, indent=2)
                         layouts.reload(force=True)
@@ -1686,7 +1672,16 @@ def make_handler(telemetry: DeskTelemetry, macros: MacroManager, layouts: Layout
                     body = self.rfile.read(n).decode("utf-8", errors="ignore")
                     data = json.loads(body) if body else {}
                     app = str(data.get("app", "")).strip()
+                    clean_app = canvas_hub.sanitize_app_name(app)
                     ok, msg = canvas_hub.delete_plugin(app)
+                    if ok and clean_app:
+                        dp = os.path.join(DASHBOARDS_DIR, f"py_{clean_app}.json")
+                        if os.path.isfile(dp):
+                            try:
+                                os.remove(dp)
+                                layouts.reload(force=True)
+                            except Exception:
+                                pass
                     self._send_json(200 if ok else 400, {"ok": ok, "msg": msg, "apps": canvas_hub.list_apps_detail()})
                 except Exception as e:
                     self._send_json(400, {"ok": False, "msg": str(e)})

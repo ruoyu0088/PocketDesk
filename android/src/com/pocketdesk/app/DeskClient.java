@@ -49,6 +49,7 @@ public class DeskClient {
 
     private volatile boolean running = false;
     private volatile int activePage = 1;
+    private volatile boolean immediatePoll = false;
     private volatile boolean eqStreamNeeded = false;
     private volatile long pollIntervalMs = 500L;
     private volatile String canvasStreamApp = null;
@@ -84,8 +85,9 @@ public class DeskClient {
         this.pollIntervalMs = Math.max(150L, Math.min(5000L, pollMs));
         this.canvasStreamApp = (canvasApp != null && !canvasApp.isEmpty()) ? canvasApp : null;
         this.canvasStreamFps = Math.max(5, Math.min(60, canvasFps > 0 ? canvasFps : 30));
-        if (pageChanged && pollThread != null) {
-            pollThread.interrupt();
+        if (pageChanged) {
+            this.immediatePoll = true;
+            if (pollThread != null) pollThread.interrupt();
         }
         if (canvasChanged && canvasThread != null) {
             canvasThread.interrupt();
@@ -262,7 +264,11 @@ public class DeskClient {
 
                 failCount = 0;
                 listener.onData(data, cachedArt, getActiveEndpoint(), latency);
-                sleepQuiet(pollIntervalMs);
+                if (immediatePoll) {
+                    immediatePoll = false;
+                } else {
+                    sleepQuiet(pollIntervalMs);
+                }
             } catch (Exception e) {
                 failCount++;
                 if (failCount >= 3) {
