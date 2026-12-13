@@ -1,0 +1,464 @@
+{
+  "name": {
+    "zh": "赛博监控网格",
+    "ja": "サイバーグリッド",
+    "en": "Cyber Grid Pro"
+  },
+  "background": "#060910",
+  "widgets": [
+    {
+      "type": "card",
+      "x": 12,
+      "y": 10,
+      "w": 456,
+      "h": 64,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 41,
+      "size": 24,
+      "color": "#00E5FF",
+      "bold": true,
+      "mono": true,
+      "text": "{host}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 63,
+      "size": 14,
+      "color": "#30D158",
+      "text": "{conn_badge}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 43,
+      "size": 28,
+      "color": "#F4F7FF",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{time_hms}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 64,
+      "size": 14,
+      "color": "#8B9BB8",
+      "align": "right",
+      "text": "{date_str} {wday_cn}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 84,
+      "w": 222,
+      "h": 172,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 112,
+      "size": 20,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "CPU"
+    },
+    {
+      "type": "text",
+      "x": 220,
+      "y": 112,
+      "size": 16,
+      "color": "#00E5FF",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{cpu_ghz_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 164,
+      "size": 48,
+      "color": "auto:cpu_pct",
+      "bold": true,
+      "mono": true,
+      "text": "{cpu_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 220,
+      "y": 160,
+      "size": 16,
+      "color": "#8B9BB8",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{cpu_topo}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "sparkline",
+      "x": 24,
+      "y": 178,
+      "w": 198,
+      "h": 66,
+      "history": "cpu_hist",
+      "fg": "auto:cpu_pct",
+      "bg": "#0A0F1A",
+      "alpha": 55,
+      "refresh_ms": 400
+    },
+    {
+      "type": "card",
+      "x": 246,
+      "y": 84,
+      "w": 222,
+      "h": 172,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 260,
+      "y": 112,
+      "size": 17,
+      "color": "#BF5AF2",
+      "bold": true,
+      "mono": true,
+      "text": "{gpu_name}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 454,
+      "y": 112,
+      "size": 18,
+      "color": "auto:gpu_temp",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{gpu_temp_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 260,
+      "y": 164,
+      "size": 48,
+      "color": "auto:gpu_pct",
+      "bold": true,
+      "mono": true,
+      "text": "{gpu_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 454,
+      "y": 160,
+      "size": 16,
+      "color": "#8B9BB8",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{vram_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "sparkline",
+      "x": 258,
+      "y": 178,
+      "w": 198,
+      "h": 66,
+      "history": "gpu_hist",
+      "fg": "auto:gpu_pct",
+      "bg": "#0A0F1A",
+      "alpha": 55,
+      "refresh_ms": 400
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 266,
+      "w": 456,
+      "h": 110,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 290,
+      "size": 15,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "CPU CORES LIVE ({cpu_ncpu} THREADS)",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 290,
+      "size": 15,
+      "color": "#8B9BB8",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "UP {uptime}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "core_bars",
+      "x": 24,
+      "y": 300,
+      "w": 432,
+      "h": 62,
+      "source": "cpu_cores",
+      "refresh_ms": 400
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 386,
+      "w": 222,
+      "h": 156,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 414,
+      "size": 17,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "MEMORY"
+    },
+    {
+      "type": "text",
+      "x": 220,
+      "y": 416,
+      "size": 24,
+      "color": "auto:ram_pct",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{ram_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 444,
+      "size": 18,
+      "color": "#F4F7FF",
+      "bold": true,
+      "mono": true,
+      "text": "{ram_gb_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "bar",
+      "x": 26,
+      "y": 458,
+      "w": 194,
+      "h": 14,
+      "value": "ram_pct",
+      "fg": "auto:ram_pct",
+      "bg": "#1D273D",
+      "refresh_ms": 600
+    },
+    {
+      "type": "sparkline",
+      "x": 26,
+      "y": 482,
+      "w": 194,
+      "h": 48,
+      "history": "ram_hist",
+      "fg": "auto:ram_pct",
+      "bg": "#0A0F1A",
+      "alpha": 45,
+      "refresh_ms": 400
+    },
+    {
+      "type": "card",
+      "x": 246,
+      "y": 386,
+      "w": 222,
+      "h": 156,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 260,
+      "y": 414,
+      "size": 17,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "STORAGE"
+    },
+    {
+      "type": "text",
+      "x": 454,
+      "y": 414,
+      "size": 14,
+      "color": "#FFD60A",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{disk_io_s}",
+      "refresh_ms": 500
+    },
+    {
+      "type": "disk_list",
+      "x": 260,
+      "y": 436,
+      "w": 194,
+      "h": 100,
+      "max": 3,
+      "refresh_ms": 10000
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 552,
+      "w": 456,
+      "h": 154,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 580,
+      "size": 17,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "NETWORK"
+    },
+    {
+      "type": "text",
+      "x": 148,
+      "y": 582,
+      "size": 20,
+      "color": "#00E5FF",
+      "bold": true,
+      "mono": true,
+      "text": "↓ {net_dn}",
+      "refresh_ms": 500
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 582,
+      "size": 20,
+      "color": "#FF9F0A",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "↑ {net_up}",
+      "refresh_ms": 500
+    },
+    {
+      "type": "sparkline",
+      "x": 24,
+      "y": 594,
+      "w": 432,
+      "h": 82,
+      "history": "net_dn_hist",
+      "fg": "#00E5FF",
+      "history2": "net_up_hist",
+      "fg2": "#FF9F0A",
+      "bg": "#0A0F1A",
+      "alpha": 45,
+      "refresh_ms": 400
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 695,
+      "size": 14,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "SESSION RX {net_rx_mb} MB · TX {net_tx_mb} MB",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 695,
+      "size": 14,
+      "color": "#30D158",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{bat_s}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 716,
+      "w": 456,
+      "h": 86,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 738,
+      "size": 14,
+      "color": "#8B9BB8",
+      "text": {
+        "zh": "快捷宏 (按 8 查看全部 9 个快捷键)",
+        "ja": "クイックマクロ (8 で全9キー表示)",
+        "en": "QUICK MACROS (Press 8 for all 9 keys)"
+      }
+    },
+    {
+      "type": "macro_grid",
+      "x": 22,
+      "y": 748,
+      "w": 436,
+      "h": 44,
+      "cols": 4,
+      "compact": true,
+      "keys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "refresh_ms": 5000
+    }
+  ]
+}

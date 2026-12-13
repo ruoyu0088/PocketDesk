@@ -1,0 +1,221 @@
+{
+  "name": {
+    "zh": "实时波形工作室",
+    "ja": "ウェーブスタジオ",
+    "en": "Wave Studio Pro"
+  },
+  "background": "#060910",
+  "widgets": [
+    {
+      "type": "card",
+      "x": 12,
+      "y": 10,
+      "w": 456,
+      "h": 52,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 44,
+      "size": 22,
+      "color": "#00E5FF",
+      "bold": true,
+      "mono": true,
+      "text": "WAVE STUDIO PRO"
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 44,
+      "size": 22,
+      "color": "#F4F7FF",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{time_hms}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 72,
+      "w": 456,
+      "h": 174,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 100,
+      "size": 18,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "CPU LOAD"
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 100,
+      "size": 20,
+      "color": "auto:cpu_pct",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{cpu_pct_s} · {cpu_ghz_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "sparkline",
+      "x": 26,
+      "y": 112,
+      "w": 428,
+      "h": 122,
+      "history": "cpu_hist",
+      "fg": "auto:cpu_pct",
+      "bg": "#090D16",
+      "alpha": 65,
+      "refresh_ms": 400
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 256,
+      "w": 456,
+      "h": 174,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 284,
+      "size": 18,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "GPU · {gpu_name}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 284,
+      "size": 20,
+      "color": "#BF5AF2",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{gpu_pct_s} · {gpu_temp_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "sparkline",
+      "x": 26,
+      "y": 296,
+      "w": 428,
+      "h": 122,
+      "history": "gpu_hist",
+      "fg": "#BF5AF2",
+      "bg": "#090D16",
+      "alpha": 65,
+      "refresh_ms": 400
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 440,
+      "w": 456,
+      "h": 174,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 468,
+      "size": 18,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "MEMORY USAGE"
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 468,
+      "size": 20,
+      "color": "#30D158",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{ram_pct_s} · {ram_gb_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "sparkline",
+      "x": 26,
+      "y": 480,
+      "w": 428,
+      "h": 122,
+      "history": "ram_hist",
+      "fg": "#30D158",
+      "bg": "#090D16",
+      "alpha": 65,
+      "refresh_ms": 400
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 624,
+      "w": 456,
+      "h": 178,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 652,
+      "size": 18,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "NETWORK I/O"
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 652,
+      "size": 18,
+      "color": "#00E5FF",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "↓{net_dn_s}  ↑{net_up_s}",
+      "refresh_ms": 500
+    },
+    {
+      "type": "sparkline",
+      "x": 26,
+      "y": 666,
+      "w": 428,
+      "h": 122,
+      "history": "net_dn_hist",
+      "fg": "#00E5FF",
+      "history2": "net_up_hist",
+      "fg2": "#FF9F0A",
+      "bg": "#090D16",
+      "alpha": 45,
+      "refresh_ms": 400
+    }
+  ]
+}

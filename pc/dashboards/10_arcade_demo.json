@@ -1,0 +1,74 @@
+{
+  "name": {
+    "zh": "复古街机演示 (本地)",
+    "ja": "レトロアーケード (ローカル)",
+    "en": "Retro Arcade (Local)"
+  },
+  "background": "#060910",
+  "arcade_demo": true,
+  "widgets": [
+    {
+      "type": "card",
+      "x": 12,
+      "y": 10,
+      "w": 456,
+      "h": 52,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#BF5AF2"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 44,
+      "size": 21,
+      "color": "#BF5AF2",
+      "bold": true,
+      "mono": true,
+      "text": "ARCADE AI DEMO"
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 44,
+      "size": 22,
+      "color": "#F4F7FF",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{time_hms}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "arcade_demo",
+      "x": 12,
+      "y": 72,
+      "w": 456,
+      "h": 664,
+      "refresh_ms": 1000
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 746,
+      "w": 456,
+      "h": 56,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 240,
+      "y": 781,
+      "size": 17,
+      "color": "#FFD60A",
+      "align": "center",
+      "text": {
+        "zh": "[OK] 切换演示游戏   ·   [MENU] 设置菜单",
+        "ja": "[OK] ゲーム切替   ·   [MENU] 設定メニュー",
+        "en": "[OK] Switch Game   ·   [MENU] Settings"
+      }
+    }
+  ]
+}

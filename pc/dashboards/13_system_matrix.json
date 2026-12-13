@@ -1,0 +1,285 @@
+{
+  "name": {
+    "zh": "硬件核心矩阵",
+    "ja": "ハードウェアマトリクス",
+    "en": "System Matrix"
+  },
+  "background": "#050810",
+  "widgets": [
+    {
+      "type": "card",
+      "x": 12,
+      "y": 10,
+      "w": 456,
+      "h": 58,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#BF5AF2"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 46,
+      "size": 21,
+      "color": "#BF5AF2",
+      "bold": true,
+      "mono": true,
+      "text": "HARDWARE MATRIX"
+    },
+    {
+      "type": "text",
+      "x": 454,
+      "y": 46,
+      "size": 20,
+      "color": "#F4F7FF",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{time_hms}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 78,
+      "w": 456,
+      "h": 220,
+      "r": 16,
+      "fill": "#0E1626",
+      "border": "#00E5FF"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 106,
+      "size": 16,
+      "color": "#00E5FF",
+      "bold": true,
+      "mono": true,
+      "text": "CPU ALL-CORE LIVE ({cpu_topo})",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 106,
+      "size": 18,
+      "color": "auto:cpu_pct",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{cpu_pct_s} · {cpu_ghz_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "core_bars",
+      "x": 24,
+      "y": 120,
+      "w": 432,
+      "h": 164,
+      "source": "cpu_cores",
+      "refresh_ms": 400
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 310,
+      "w": 222,
+      "h": 226,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 123,
+      "y": 340,
+      "size": 16,
+      "color": "#BF5AF2",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "{gpu_name}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "ring",
+      "cx": 123,
+      "cy": 424,
+      "r": 62,
+      "stroke": 16,
+      "value": "gpu_pct",
+      "fg": "auto:gpu_pct",
+      "bg": "#1D273D",
+      "refresh_ms": 600
+    },
+    {
+      "type": "text",
+      "x": 123,
+      "y": 434,
+      "size": 30,
+      "color": "#FFFFFF",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "{gpu_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 123,
+      "y": 518,
+      "size": 15,
+      "color": "auto:gpu_temp",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "{gpu_temp_s} · {gpu_power_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "card",
+      "x": 246,
+      "y": 310,
+      "w": 222,
+      "h": 226,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 357,
+      "y": 340,
+      "size": 16,
+      "color": "#30D158",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "MEMORY"
+    },
+    {
+      "type": "ring",
+      "cx": 357,
+      "cy": 424,
+      "r": 62,
+      "stroke": 16,
+      "value": "ram_pct",
+      "fg": "auto:ram_pct",
+      "bg": "#1D273D",
+      "refresh_ms": 600
+    },
+    {
+      "type": "text",
+      "x": 357,
+      "y": 434,
+      "size": 30,
+      "color": "#FFFFFF",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "{ram_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 357,
+      "y": 518,
+      "size": 15,
+      "color": "#8B9BB8",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "{ram_gb_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 548,
+      "w": 456,
+      "h": 122,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 576,
+      "size": 15,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "VRAM USAGE ({vram_s})",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 576,
+      "size": 15,
+      "color": "#00E5FF",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{gpu_clock} MHz",
+      "refresh_ms": 800
+    },
+    {
+      "type": "bar",
+      "x": 26,
+      "y": 592,
+      "w": 428,
+      "h": 16,
+      "value": "vram_pct",
+      "fg": "#BF5AF2",
+      "bg": "#1D273D",
+      "refresh_ms": 600
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 644,
+      "size": 15,
+      "color": "#30D158",
+      "mono": true,
+      "text": "DISK {disk_io_s}   ·   UP {uptime}",
+      "refresh_ms": 500
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 682,
+      "w": 456,
+      "h": 116,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 708,
+      "size": 14,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "CPU / GPU LOAD HISTORY"
+    },
+    {
+      "type": "sparkline",
+      "x": 24,
+      "y": 718,
+      "w": 432,
+      "h": 68,
+      "history": "cpu_hist",
+      "fg": "#00E5FF",
+      "history2": "gpu_hist",
+      "fg2": "#BF5AF2",
+      "bg": "#080D18",
+      "alpha": 50,
+      "refresh_ms": 400
+    }
+  ]
+}

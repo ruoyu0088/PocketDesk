@@ -1,0 +1,145 @@
+{
+  "name": {
+    "zh": "存储与负载总览",
+    "ja": "ストレージ監視",
+    "en": "Storage Monitor"
+  },
+  "background": "#060910",
+  "widgets": [
+    {
+      "type": "card",
+      "x": 12,
+      "y": 10,
+      "w": 456,
+      "h": 60,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#30D158"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 46,
+      "size": 21,
+      "color": "#30D158",
+      "bold": true,
+      "mono": true,
+      "text": "STORAGE & PROCESSES"
+    },
+    {
+      "type": "text",
+      "x": 454,
+      "y": 46,
+      "size": 18,
+      "color": "#FFD60A",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{disk_io_s}",
+      "refresh_ms": 500
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 82,
+      "w": 456,
+      "h": 188,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 110,
+      "size": 15,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "MOUNTED VOLUMES"
+    },
+    {
+      "type": "disk_list",
+      "x": 26,
+      "y": 126,
+      "w": 428,
+      "h": 134,
+      "max": 4,
+      "refresh_ms": 10000
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 282,
+      "w": 456,
+      "h": 92,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 314,
+      "size": 16,
+      "color": "#00E5FF",
+      "bold": true,
+      "mono": true,
+      "text": "CPU {cpu_pct_s}   ·   RAM {ram_gb_s} ({ram_pct_s})",
+      "refresh_ms": 800
+    },
+    {
+      "type": "bar",
+      "x": 26,
+      "y": 334,
+      "w": 428,
+      "h": 14,
+      "value": "ram_pct",
+      "fg": "auto:ram_pct",
+      "bg": "#1D273D",
+      "refresh_ms": 600
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 364,
+      "size": 13,
+      "color": "#8B9BB8",
+      "mono": true,
+      "text": "HOST {host} · UPTIME {uptime}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 386,
+      "w": 456,
+      "h": 412,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 416,
+      "size": 16,
+      "color": "#00E5FF",
+      "bold": true,
+      "mono": true,
+      "text": {
+        "zh": "进程排行 (OK 切换 CPU/内存)",
+        "ja": "トッププロセス (OKでCPU/メモリ切替)",
+        "en": "TOP PROCESSES (OK: CPU / RAM)"
+      }
+    },
+    {
+      "type": "proc_list",
+      "x": 22,
+      "y": 430,
+      "w": 436,
+      "max": 6,
+      "refresh_ms": 2500
+    }
+  ]
+}

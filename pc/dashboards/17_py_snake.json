@@ -1,0 +1,54 @@
+{
+  "name": {
+    "zh": "PY 量子贪吃蛇 (长连接)",
+    "ja": "PY クォンタムスネーク",
+    "en": "PY Quantum Snake"
+  },
+  "background": "#060910",
+  "canvas_stream": "py_snake",
+  "widgets": [
+    {
+      "type": "card",
+      "x": 12,
+      "y": 10,
+      "w": 456,
+      "h": 54,
+      "r": 12,
+      "fill": "#0E1627",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 44,
+      "size": 21,
+      "color": "#30D158",
+      "bold": true,
+      "text": {
+        "zh": "PY 量子贪吃蛇",
+        "ja": "PY クォンタムスネーク",
+        "en": "PY QUANTUM SNAKE"
+      }
+    },
+    {
+      "type": "text",
+      "x": 454,
+      "y": 43,
+      "size": 15,
+      "color": "#00E5FF",
+      "align": "right",
+      "mono": true,
+      "text": "RAM {ram_pct_s} · {time_hm}",
+      "refresh_ms": 1500
+    },
+    {
+      "type": "remote_canvas",
+      "x": 12,
+      "y": 74,
+      "w": 456,
+      "h": 720,
+      "app": "py_snake",
+      "fps": 30
+    }
+  ]
+}

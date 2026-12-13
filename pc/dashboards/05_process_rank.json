@@ -1,0 +1,87 @@
+{
+  "name": {
+    "zh": "进程实时排行",
+    "ja": "プロセスランキング",
+    "en": "Process Rank Pro"
+  },
+  "background": "#060910",
+  "widgets": [
+    {
+      "type": "card",
+      "x": 12,
+      "y": 10,
+      "w": 456,
+      "h": 68,
+      "r": 14,
+      "fill": "#101624",
+      "border": "ref:proc_accent"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 44,
+      "size": 24,
+      "color": "ref:proc_accent",
+      "bold": true,
+      "text": "{proc_title}",
+      "refresh_ms": 2500
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 67,
+      "size": 14,
+      "color": "#8B9BB8",
+      "text": {
+        "zh": "按 [OK] 切换 CPU / 内存",
+        "ja": "[OK] で CPU / メモリ切替",
+        "en": "[OK] Toggle CPU / RAM"
+      }
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 38,
+      "size": 18,
+      "color": "#00E5FF",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "CPU {cpu_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 63,
+      "size": 18,
+      "color": "#30D158",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "RAM {ram_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 88,
+      "w": 456,
+      "h": 714,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "proc_list",
+      "x": 26,
+      "y": 104,
+      "w": 426,
+      "h": 600,
+      "max": 20,
+      "show_bar": false,
+      "row_h": 30,
+      "refresh_ms": 2500
+    }
+  ]
+}

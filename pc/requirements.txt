@@ -1,0 +1,8 @@
+psutil>=5.9.0
+Pillow>=10.0.0
+# Optional for 20-band real-time audio spectrum (Windows WASAPI loopback):
+# numpy>=1.26.0
+# soundcard>=0.4.3
+# Optional for Windows Media (GSMTC) track info & album art:
+# winrt-Windows.Media.Control>=2.0.0
+# winrt-Windows.Storage.Streams>=2.0.0

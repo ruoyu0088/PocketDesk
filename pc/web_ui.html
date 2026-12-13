@@ -1,0 +1,2979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PocketDesk · Web Studio</title>
+<style>
+:root {
+  --bg: #050811;
+  --panel: #0c1220;
+  --card: #111a2e;
+  --border: #1e2e4a;
+  --cyan: #00E5FF;
+  --green: #30D158;
+  --amber: #FFD60A;
+  --orange: #FF9F0A;
+  --red: #FF453A;
+  --purple: #BF5AF2;
+  --text: #EBF1FF;
+  --muted: #8B9BB8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  background: #080d18;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand h1 {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 18px;
+  color: var(--cyan);
+  letter-spacing: 1px;
+}
+.badge {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #0d1d26;
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-family: ui-monospace, Consolas, monospace;
+}
+.badge.offline { border-color: var(--red); color: var(--red); background: #260d14; }
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+button, select, input, textarea {
+  font-family: inherit;
+  color: var(--text);
+}
+.btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.btn.primary { background: #0b2636; border-color: var(--cyan); color: var(--cyan); }
+.btn.success { background: #0c2618; border-color: var(--green); color: var(--green); }
+.btn.warn { background: #29200a; border-color: var(--amber); color: var(--amber); }
+.btn.sm { padding: 4px 10px; font-size: 12px; }
+main {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 390px 1fr;
+  gap: 20px;
+  padding: 18px 20px;
+  max-width: 1520px;
+  width: 100%;
+  margin: 0 auto;
+}
+@media (max-width: 980px) {
+  body { height: auto; min-height: 100vh; overflow: auto; }
+  main { grid-template-columns: 1fr; overflow: visible; }
+}
+.preview-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.phone-bezel {
+  background: #0a0f1a;
+  border: 2px solid #243656;
+  border-radius: 24px;
+  padding: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(0, 229, 255, 0.08);
+}
+#deskCanvas {
+  width: 340px;
+  height: 605px;
+  display: block;
+  border-radius: 14px;
+  background: #060910;
+  cursor: pointer;
+}
+.page-pills {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  width: 364px;
+}
+.pill {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 4px;
+  text-align: center;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pill.active {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #050811;
+  font-weight: 700;
+}
+.preview-meta {
+  width: 364px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.editor-col {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+}
+.tabs {
+  display: flex;
+  background: #080d18;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.tab {
+  padding: 12px 20px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.tab.active {
+  color: var(--cyan);
+  border-bottom-color: var(--cyan);
+  background: rgba(0, 229, 255, 0.05);
+}
+.tab-body {
+  padding: 16px 18px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: none;
+}
+.tab-body.active { display: flex; flex-direction: column; gap: 14px; }
+#tab-layout.active { overflow: hidden; }
+.row-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12px; color: var(--muted); }
+.field input, .field select {
+  background: #070c17;
+  border: 1px solid #223352;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.field input:focus, .field select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+.slot-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 1180px) {
+  .slot-list { grid-template-columns: 1fr; }
+}
+.slot-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: 68px 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+.slot-card select {
+  background: #070c17;
+  border: 1px solid #223352;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 13px;
+  width: 100%;
+}
+.ai-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-box h3 {
+  font-size: 13.5px;
+  color: var(--cyan);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ai-box textarea {
+  width: 100%;
+  background: #060a13;
+  border: 1px solid #223352;
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 13px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  background: #0a1426;
+  border: 1px solid #24385c;
+  color: #a9c0e6;
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--cyan); color: var(--cyan); }
+.ai-save-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ai-save-row input {
+  background: #060a13;
+  border: 1px solid #223352;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: ui-monospace, Consolas, monospace;
+  min-width: 220px;
+}
+.macro-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.macro-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: 78px 110px 92px 1fr 92px 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 1280px) {
+  .macro-card { grid-template-columns: 74px 1fr 1fr; }
+}
+.macro-key {
+  font-family: ui-monospace, Consolas, monospace;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  text-align: center;
+  background: #080e1c;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+}
+.macro-card input, .macro-card select {
+  background: #070c17;
+  border: 1px solid #223352;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  width: 100%;
+}
+.json-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.json-toolbar select {
+  background: #070c17;
+  border: 1px solid #223352;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 13px;
+  min-width: 240px;
+}
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #060a13;
+}
+@media (max-width: 980px) {
+  .code-editor-wrap { height: 520px; flex: none; }
+}
+.code-editor-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.code-gutter {
+  width: 44px;
+  background: #080e1b;
+  border-right: 1px solid #18253d;
+  color: #4f6385;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 20px;
+  padding: 12px 6px 28px 0;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  white-space: pre;
+  flex-shrink: 0;
+}
+.code-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.code-highlight, #jsonEditor, #aiCanvasReply {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 12px 16px 28px 12px;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 20px;
+  tab-size: 2;
+  white-space: pre;
+  box-sizing: border-box;
+  letter-spacing: 0;
+}
+.code-highlight {
+  pointer-events: none;
+  color: #dbe7ff;
+  z-index: 1;
+  overflow: hidden;
+}
+#jsonEditor, #aiCanvasReply {
+  background: transparent;
+  color: transparent;
+  caret-color: #00E5FF;
+  resize: none;
+  z-index: 2;
+  outline: none;
+  overflow-y: scroll;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #29426b #070c17;
+}
+#aiCanvasReply, #pyCodeHighlight { tab-size: 4; }
+.py-editor-wrap {
+  height: 460px;
+  min-height: 460px;
+  flex: none;
+}
+.py-editor-wrap.tall {
+  height: 660px;
+  min-height: 660px;
+}
+#jsonEditor::-webkit-scrollbar, #aiCanvasReply::-webkit-scrollbar { width: 10px; height: 10px; }
+#jsonEditor::-webkit-scrollbar-track, #aiCanvasReply::-webkit-scrollbar-track { background: #070c17; }
+#jsonEditor::-webkit-scrollbar-thumb, #aiCanvasReply::-webkit-scrollbar-thumb {
+  background: #29426b;
+  border-radius: 5px;
+  border: 2px solid #070c17;
+}
+#jsonEditor::-webkit-scrollbar-thumb:hover, #aiCanvasReply::-webkit-scrollbar-thumb:hover { background: #00E5FF; }
+#jsonEditor::-webkit-scrollbar-corner, #aiCanvasReply::-webkit-scrollbar-corner { background: #070c17; }
+#jsonEditor::selection, #aiCanvasReply::selection { background: rgba(0, 229, 255, 0.25); }
+.jk { color: #7DD3FC; }
+.js { color: #30D158; }
+.jn { color: #FFD60A; }
+.jb { color: #BF5AF2; }
+.jp { color: #7086ab; }
+.pk { color: #BF5AF2; font-weight: 600; }
+.pb { color: #7DD3FC; }
+.pf { color: #00E5FF; font-weight: 700; }
+.ps { color: #30D158; }
+.pc { color: #5E7396; font-style: italic; }
+.pn { color: #FFD60A; }
+.ac-popup {
+  position: absolute;
+  z-index: 20;
+  min-width: 250px;
+  max-width: 390px;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #0b1324;
+  border: 1px solid #2b4470;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), 0 0 14px rgba(0, 229, 255, 0.12);
+  padding: 4px;
+  display: none;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12.5px;
+}
+.ac-popup.show { display: block; }
+.ac-hdr {
+  padding: 3px 8px 5px;
+  font-size: 11px;
+  color: #6b82ab;
+  border-bottom: 1px solid #18253d;
+  margin-bottom: 3px;
+  display: flex;
+  justify-content: space-between;
+}
+.ac-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: #dbe7ff;
+}
+.ac-item:hover { background: rgba(0, 229, 255, 0.08); }
+.ac-item.active {
+  background: rgba(0, 229, 255, 0.2);
+  color: #ffffff;
+}
+.ac-label { font-weight: 700; color: #7DD3FC; white-space: nowrap; }
+.ac-item.ac-val .ac-label { color: #30D158; }
+.ac-item.active .ac-label { color: #00E5FF; }
+.ac-desc {
+  font-size: 11.5px;
+  color: #8B9BB8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.ac-popup::-webkit-scrollbar { width: 7px; }
+.ac-popup::-webkit-scrollbar-track { background: #080e1b; }
+.ac-popup::-webkit-scrollbar-thumb { background: #29426b; border-radius: 4px; }
+.code-status {
+  background: #080e1b;
+  border-top: 1px solid #18253d;
+  padding: 5px 12px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: #0c1729;
+  border: 1px solid var(--green);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.toast.show { opacity: 1; }
+.toast.err { border-color: var(--red); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>POCKETDESK · WEB STUDIO</h1>
+    <span id="connBadge" class="badge">LIVE</span>
+  </div>
+  <div class="header-actions">
+    <div style="display:flex;background:#0a1120;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+      <button class="btn sm" id="langBtn-zh" style="border:0;border-radius:0;" onclick="setUiLang('zh')">中文</button>
+      <button class="btn sm" id="langBtn-ja" style="border:0;border-radius:0;" onclick="setUiLang('ja')">日本語</button>
+      <button class="btn sm" id="langBtn-en" style="border:0;border-radius:0;" onclick="setUiLang('en')">EN</button>
+    </div>
+    <button class="btn" id="btnProcBar" onclick="toggleProcBarPreview()">📊 进程百分比条: 显示</button>
+    <button class="btn" id="btnAutoCycle" onclick="toggleAutoCycle()">▶ 自动轮播预览: 关</button>
+    <button class="btn primary" id="btnRefreshAll" onclick="refreshAll()">↻ 刷新布局与配置</button>
+  </div>
+</header>
+
+<main>
+  <section class="preview-col">
+    <div class="preview-meta">
+      <span id="previewTitle">...</span>
+      <span id="previewRes">480 × 854 LIVE</span>
+    </div>
+    <div class="phone-bezel">
+      <canvas id="deskCanvas" width="480" height="854"></canvas>
+    </div>
+    <div class="page-pills" id="pagePills"></div>
+  </section>
+
+  <section class="editor-col">
+    <div class="tabs">
+      <div class="tab active" id="tabBtnSlots" onclick="switchTab('slots', this)">📱 按键仪表盘分配 (1–0)</div>
+      <div class="tab" id="tabBtnAi" onclick="switchTab('ai', this)">🤖 AI 创作工坊</div>
+      <div class="tab" id="tabBtnConfig" onclick="switchTab('config', this)">⚙ 配置与快捷键</div>
+      <div class="tab" id="tabBtnLayout" onclick="switchTab('layout', this)">🎨 JSON 编辑器</div>
+    </div>
+
+    <div id="tab-ai" class="tab-body">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnAiModeDash" class="btn primary" onclick="switchAiMode('dash')">📊 AI 设计仪表盘 (JSON)</button>
+        <button id="btnAiModeCanvas" class="btn" onclick="switchAiMode('canvas')">🎮 AI 编写实时动画/游戏 (Python 长连接)</button>
+      </div>
+
+      <div id="aiModeDash" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="ai-box">
+        <h3><span>① 描述你想要的仪表盘（自动附加完整格式规范与全部可用组件/变量）</span></h3>
+        <div class="chip-row">
+          <span class="chip" onclick="setAiIdea('设计一个赛博朋克紫粉配色的音乐+实时频谱+大时钟仪表盘，上方大字显示时间和日期，中间显示专辑封面与歌词，底部放频谱和4个常用快捷键')">🎵 赛博音乐时钟</span>
+          <span class="chip" onclick="setAiIdea('设计一个黑客终端绿色单色风格的硬核性能监控屏，展示全核CPU柱状图、CPU/GPU/内存波形、磁盘读写与实时网速')">💻 矩阵终端监控</span>
+          <span class="chip" onclick="setAiIdea('设计一个暖色调复古气象时钟仪表盘，超大时间与星期、天气图标、体感温度、湿度风速与未来3天预报，底部精简显示CPU/RAM')">🌤 复古气象站</span>
+          <span class="chip" onclick="setAiIdea('设计一个电竞HUD仪表盘，顶部大号FPS与GPU温度功耗，中间双环形表展示GPU/VRAM，下方显示CPU/GPU双线波形和实时网速')">🎮 电竞帧率HUD</span>
+        </div>
+        <textarea id="aiUserPrompt" rows="3" placeholder="例如：帮我设计一个极简暗色风格的桌面时钟+天气+GPU温度仪表盘，数字要大、重点突出..."></textarea>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button class="btn primary" onclick="copyFullAiPrompt()">📋 生成并复制完整 Prompt 发给 AI</button>
+          <button class="btn sm" onclick="togglePromptPreview()">👁 查看/隐藏完整 Prompt</button>
+        </div>
+        <textarea id="aiPromptPreview" rows="8" readonly style="display:none;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#9bb2d8;"></textarea>
+      </div>
+
+      <div class="ai-box" style="flex:1;">
+        <h3><span>② 粘贴 AI 的完整回复（自动识别提取 JSON，无需手动删文字）</span><span id="aiExtractBadge" style="font-size:12px;color:var(--muted);"></span></h3>
+        <textarea id="aiReplyInput" rows="7" placeholder="把 ChatGPT / Gemini / Claude / DeepSeek 等 AI 的整段回复直接粘贴到这里..."></textarea>
+        <div class="ai-save-row">
+          <button class="btn warn" onclick="extractAndPreviewAiJson()">⚡ 自动提取 JSON 并实时预览</button>
+          <input id="aiSaveFilename" type="text" placeholder="16_ai_custom.json">
+          <button class="btn success" onclick="saveAiDashboard()">💾 保存为新仪表盘</button>
+        </div>
+        <textarea id="aiExtractedJson" rows="6" spellcheck="false" placeholder="提取出的标准 JSON 会显示在这里（可直接微调再保存）..." style="font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#dbe7ff;"></textarea>
+      </div>
+      </div>
+
+      <div id="aiModeCanvas" style="display:none;flex-direction:column;gap:14px;">
+        <div class="ai-box">
+          <h3><span>① 描述你想要的 Python 实时动画或游戏（自动附加 456×720 长连接矢量绘图协议）</span></h3>
+          <div class="chip-row">
+            <span class="chip" onclick="setCanvasAiIdea('matrix_rain', 'PY 黑客帝国代码雨', '编写一个黑客帝国风格的赛博数字雨实时动画，多列绿色与青色高亮字符流以不同速度下落，头部发白光，带微妙渐变尾迹和底部实时状态条')">🌧 黑客帝国代码雨</span>
+            <span class="chip" onclick="setCanvasAiIdea('space_shooter', 'PY 星际弹幕射击', '编写一个赛博霓虹纵版太空射击游戏演示，飞船带智能AI自动躲避敌弹并齐射激光，多波敌机编队与爆炸粒子特效，支持 F1/F2/OK 手动接管')">🚀 星际弹幕射击</span>
+            <span class="chip" onclick="setCanvasAiIdea('solar_orbit', 'PY 赛博星系轨道', '编写一个极具科幻感的太阳系行星轨道实时动画演示，中心发光恒星、多层椭圆轨道、带卫星的行星、流星划过和星座连线背景')">🪐 赛博星系轨道</span>
+            <span class="chip" onclick="setCanvasAiIdea('neon_tetris', 'PY 霓虹俄罗斯方块', '编写一个带AI自动落块演算的赛博霓虹俄罗斯方块演示，不同颜色方块带边框高光，消行时有炫酷粒子爆发和分数连击显示')">🧱 霓虹俄罗斯方块</span>
+            <span class="chip" onclick="setCanvasAiIdea('particle_wave', 'PY 量子声波粒子场', '编写一个炫酷的3D透视正弦波点阵与赛博霓虹粒子海洋动画，随时间起伏变色，带雷达扫描线和几何能量环')">✨ 量子粒子波纹</span>
+          </div>
+          <textarea id="aiCanvasPrompt" rows="3" placeholder="例如：编写一个赛博朋克风格的霓虹烟花与城市天际线实时动画，支持按 OK 键在随机位置绽放大型礼花..."></textarea>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button class="btn primary" onclick="copyFullCanvasAiPrompt()">📋 生成并复制 Python 绘图 Prompt 发给 AI</button>
+            <button class="btn sm" onclick="toggleCanvasPromptPreview()">👁 查看/隐藏完整 Prompt</button>
+          </div>
+          <textarea id="aiCanvasPromptPreview" rows="8" readonly style="display:none;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#9bb2d8;"></textarea>
+        </div>
+
+        <div class="ai-box">
+          <h3>
+            <span>② Python 代码编辑器（支持直接粘贴 AI 回复并自动提取代码，热加载实时推流）</span>
+            <span id="aiCanvasBadge" style="font-size:12px;color:var(--muted);"></span>
+          </h3>
+          <div class="ai-save-row" style="flex-wrap:wrap;">
+            <button class="btn sm primary" onclick="newCanvasAppDraft()" title="清空代码和应用ID，准备粘贴新程序">＋ 新建</button>
+            <input id="aiCanvasAppId" type="text" placeholder="新应用ID (如 star_field)" style="max-width:155px;">
+            <input id="aiCanvasDashName" type="text" placeholder="仪表盘标题 (如 PY 星空)" style="max-width:170px;">
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;">
+              <input id="aiCanvasAutoDash" type="checkbox" checked> 自动生成仪表盘
+            </label>
+            <button class="btn sm" onclick="pyEditorUndo()" title="撤销 (Ctrl+Z)">↶ 撤销</button>
+            <button class="btn sm" onclick="pyEditorRedo()" title="重做 (Ctrl+Y)">↷ 重做</button>
+            <button class="btn sm" onclick="togglePyEditorHeight()" id="btnPyTall">⤢ 加高编辑区</button>
+            <button class="btn success" onclick="loadAiCanvasPlugin()">⚡ 动态加载并实时预览</button>
+          </div>
+          <div id="pyEditorWrap" class="code-editor-wrap py-editor-wrap">
+            <div class="code-editor-body">
+              <div id="pyCodeGutter" class="code-gutter">1</div>
+              <div class="code-stage">
+                <pre id="pyCodeHighlight" class="code-highlight" aria-hidden="true"></pre>
+                <textarea id="aiCanvasReply" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="直接把 AI 的完整回复（含 ```python ... ```）或纯 Python 代码粘贴到这里..."></textarea>
+              </div>
+            </div>
+            <div class="code-status">
+              <span id="pyEditorStatus">Python 编辑器就绪 · 1 行</span>
+              <span>Tab/Shift+Tab 4空格缩进 · 自动闭合括号引号 · Ctrl+Z/Y 撤销重做 · Ctrl+S 热加载</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-box">
+          <h3><span>③ 已加载的 Python 长连接绘图应用（点击即刻 30FPS 实时预览）</span></h3>
+          <div id="canvasAppList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-slots" class="tab-body active">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:13px;color:var(--muted);">为手机数字键 <b style="color:var(--cyan);">1–9 / 0</b> 指定要显示的仪表盘，选择即刻在左侧预览，保存后手机端自动热更新：</span>
+        <button class="btn success" onclick="saveSlots()">💾 保存按键分配并同步手机</button>
+      </div>
+      <div class="slot-list" id="slotList"></div>
+    </div>
+
+    <div id="tab-config" class="tab-body">
+      <div class="row-grid">
+        <div class="field">
+          <label>天气城市 (留空自动 IP 定位，如 Tokyo / Beijing / Shanghai)</label>
+          <input id="cfgCity" type="text" placeholder="自动定位">
+        </div>
+        <div class="field">
+          <label>服务端口 (修改端口需重启服务端生效)</label>
+          <input id="cfgPort" type="number" value="5789">
+        </div>
+        <button class="btn success" onclick="saveConfig()">💾 保存配置</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);display:flex;justify-content:space-between;">
+        <span>快捷键映射（按当前系统自动选择 Windows 或 Linux 目标，保存后立即热重载）</span>
+        <span id="platformHint"></span>
+      </div>
+      <div class="macro-list" id="macroList"></div>
+    </div>
+
+    <div id="tab-layout" class="tab-body">
+      <div class="json-toolbar">
+        <select id="dashSelect" onchange="loadSelectedDashboard()"></select>
+        <button class="btn sm" onclick="editorUndo()" title="Ctrl+Z">↶ 撤销</button>
+        <button class="btn sm" onclick="editorRedo()" title="Ctrl+Y / Ctrl+Shift+Z">↷ 重做</button>
+        <button class="btn" onclick="formatJson()">✨ 格式化 JSON</button>
+        <button class="btn success" onclick="saveDashboard()">💾 保存并热重载</button>
+      </div>
+      <div class="code-editor-wrap">
+        <div class="code-editor-body">
+          <div id="codeGutter" class="code-gutter">1</div>
+          <div class="code-stage">
+            <pre id="codeHighlight" class="code-highlight" aria-hidden="true"></pre>
+            <textarea id="jsonEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+            <div id="acPopup" class="ac-popup"></div>
+          </div>
+        </div>
+        <div class="code-status">
+          <span id="jsonValidStatus">准备就绪</span>
+          <span>自动补全 (Alt+/) · Tab 缩进 · Ctrl+Z/Y 撤销重做 · Ctrl+S 保存</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const VW = 480, VH = 854;
+const C = {
+  bg: '#060910', card: '#101624', cardAlt: '#131B2E', border: '#233352',
+  track: '#1D273D', white: '#F4F7FF', muted: '#8B9BB8', cyan: '#00E5FF',
+  green: '#30D158', amber: '#FFD60A', orange: '#FF9F0A', red: '#FF453A',
+  purple: '#BF5AF2', pink: '#FF375F'
+};
+const KEY_ORDER = ['F1', 'F2', 'F3', 'F4', 'CALL', 'STAR', 'POUND', 'VOL_UP', 'VOL_DOWN'];
+const TYPES = ['app', 'url', 'cmd', 'media', 'hotkey'];
+
+// ---------------- Trilingual UI Localization (ZH / JA / EN) ----------------
+let uiLang = localStorage.getItem('pocketdesk_lang') || ((navigator.language || '').startsWith('ja') ? 'ja' : ((navigator.language || '').startsWith('zh') ? 'zh' : 'en'));
+const UI_DICT = {
+  zh: {
+    tabSlots: '📱 按键仪表盘分配 (1–0)', tabAi: '🤖 AI 创作工坊', tabConfig: '⚙ 配置与快捷键', tabLayout: '🎨 JSON 编辑器',
+    refresh: '↻ 刷新布局与配置', procBarOn: '📊 进程百分比条: 显示', procBarOff: '📊 进程百分比条: 隐藏',
+    cycleOn: '⏸ 自动轮播预览: 开', cycleOff: '▶ 自动轮播预览: 关', res: '480 × 854 实时镜像',
+    aiDash: '📊 AI 设计仪表盘 (JSON)', aiCanvas: '🎮 AI 编写实时动画/游戏 (Python 长连接)',
+    keyPrefix: '按键', procTitle: n => 'TOP ' + n + ' CPU 进程'
+  },
+  ja: {
+    tabSlots: '📱 キー割当 (1–0)', tabAi: '🤖 AI スタジオ', tabConfig: '⚙ 設定とマクロ', tabLayout: '🎨 JSON エディタ',
+    refresh: '↻ 再読み込み', procBarOn: '📊 プロセスバー: 表示', procBarOff: '📊 プロセスバー: 非表示',
+    cycleOn: '⏸ 自動切替: オン', cycleOff: '▶ 自動切替: オフ', res: '480 × 854 ライブミラー',
+    aiDash: '📊 AI ダッシュボード設計 (JSON)', aiCanvas: '🎮 AI ライブ描画・ゲーム (Python)',
+    keyPrefix: 'キー', procTitle: n => 'TOP ' + n + ' CPU'
+  },
+  en: {
+    tabSlots: '📱 Key Slots (1–0)', tabAi: '🤖 AI Studio', tabConfig: '⚙ Settings & Macros', tabLayout: '🎨 JSON Editor',
+    refresh: '↻ Reload All', procBarOn: '📊 Proc Bars: ON', procBarOff: '📊 Proc Bars: OFF',
+    cycleOn: '⏸ Auto Cycle: ON', cycleOff: '▶ Auto Cycle: OFF', res: '480 × 854 LIVE MIRROR',
+    aiDash: '📊 AI Dashboard Designer (JSON)', aiCanvas: '🎮 AI Live Animation / Game (Python)',
+    keyPrefix: 'Key', procTitle: n => 'TOP ' + n + ' CPU PROCS'
+  }
+};
+function uiT(k) { return (UI_DICT[uiLang] && UI_DICT[uiLang][k]) || UI_DICT.en[k] || k; }
+function resolveI18n(val) {
+  if (val && typeof val === 'object') return String(val[uiLang] || val.en || val.zh || Object.values(val)[0] || '');
+  return val === undefined || val === null ? '' : String(val);
+}
+function applyUiLang() {
+  ['zh', 'ja', 'en'].forEach(l => {
+    const b = document.getElementById('langBtn-' + l);
+    if (b) b.className = (l === uiLang) ? 'btn sm primary' : 'btn sm';
+  });
+  const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setTxt('tabBtnSlots', uiT('tabSlots'));
+  setTxt('tabBtnAi', uiT('tabAi'));
+  setTxt('tabBtnConfig', uiT('tabConfig'));
+  setTxt('tabBtnLayout', uiT('tabLayout'));
+  setTxt('btnRefreshAll', uiT('refresh'));
+  setTxt('previewRes', uiT('res'));
+  setTxt('btnProcBar', showProcBarPreview ? uiT('procBarOn') : uiT('procBarOff'));
+  setTxt('btnAutoCycle', autoCycle ? uiT('cycleOn') : uiT('cycleOff'));
+  setTxt('btnAiModeDash', uiT('aiDash'));
+  setTxt('btnAiModeCanvas', uiT('aiCanvas'));
+  renderPagePills();
+  renderSlotEditor();
+  const sel = document.getElementById('dashSelect');
+  if (sel && dashFiles.length) {
+    const cur = sel.value;
+    sel.innerHTML = '';
+    dashFiles.forEach((f, i) => {
+      const opt = document.createElement('option');
+      opt.value = f.file;
+      opt.textContent = (i + 1) + '. ' + resolveI18n(f.name) + '  [' + f.file + ']';
+      sel.appendChild(opt);
+    });
+    if (cur) sel.value = cur;
+  }
+  drawPreview();
+}
+function setUiLang(lang) {
+  uiLang = lang;
+  localStorage.setItem('pocketdesk_lang', lang);
+  applyUiLang();
+}
+
+let layouts = [];
+let dashFiles = [];
+let slotFiles = [];
+let previewOverrideSpec = null;
+let previewOverrideTitle = '';
+let currentPage = 1;
+let stateData = null;
+let configData = null;
+let autoCycle = false;
+let autoCycleTimer = null;
+let showProcBarPreview = true;
+
+function toggleProcBarPreview() {
+  showProcBarPreview = !showProcBarPreview;
+  const btn = document.getElementById('btnProcBar');
+  btn.textContent = showProcBarPreview ? '📊 进程百分比条: 显示' : '📊 进程百分比条: 隐藏';
+  btn.className = showProcBarPreview ? 'btn' : 'btn warn';
+  drawPreview();
+}
+let artImg = null;
+let lastArtVer = -1;
+const iconCache = {};
+
+function getAppIcon(key) {
+  if (!key) return null;
+  const k = String(key).toLowerCase();
+  if (iconCache[k] !== undefined) return iconCache[k];
+  iconCache[k] = null;
+  const img = new Image();
+  img.onload = () => { iconCache[k] = img; drawPreview(); };
+  img.onerror = () => { iconCache[k] = false; };
+  img.src = '/api/icon?key=' + encodeURIComponent(k);
+  return null;
+}
+
+const canvas = document.getElementById('deskCanvas');
+const ctx = canvas.getContext('2d');
+
+function showToast(msg, err = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function switchTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-body').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+function toggleAutoCycle() {
+  autoCycle = !autoCycle;
+  const btn = document.getElementById('btnAutoCycle');
+  btn.textContent = autoCycle ? '❚❚ 自动轮播预览: 开 (6s)' : '▶ 自动轮播预览: 关';
+  btn.className = autoCycle ? 'btn warn' : 'btn';
+  clearInterval(autoCycleTimer);
+  if (autoCycle) {
+    autoCycleTimer = setInterval(() => {
+      if (layouts.length > 0) selectPage((currentPage % layouts.length) + 1);
+    }, 6000);
+  }
+}
+
+async function fetchJson(url, opts) {
+  const r = await fetch(url, opts);
+  return await r.json();
+}
+
+async function refreshAll() {
+  await Promise.all([loadLayouts(), loadConfig(), loadDashboardFileList()]);
+  await pollState();
+  showToast('✓ 已同步最新配置与仪表盘');
+}
+
+async function loadLayouts() {
+  const res = await fetchJson('/api/layouts');
+  layouts = res.pages || [];
+  renderPagePills();
+}
+
+function renderPagePills() {
+  const box = document.getElementById('pagePills');
+  box.innerHTML = '';
+  layouts.forEach((p, idx) => {
+    const num = idx + 1;
+    const keyLbl = (num === 10) ? '0' : String(num);
+    const div = document.createElement('div');
+    div.className = 'pill' + (!previewOverrideSpec && num === currentPage ? ' active' : '');
+    div.textContent = '[' + keyLbl + '] ' + (p.name || ('P' + num));
+    div.onclick = () => selectPage(num);
+    box.appendChild(div);
+  });
+}
+
+function selectPage(num) {
+  previewOverrideSpec = null;
+  previewOverrideTitle = '';
+  currentPage = num;
+  renderPagePills();
+  if (slotFiles[num - 1]) {
+    const sel = document.getElementById('dashSelect');
+    if (sel.value !== slotFiles[num - 1]) {
+      sel.value = slotFiles[num - 1];
+      loadSelectedDashboard(false);
+    }
+  }
+  pollState();
+}
+
+async function pollState() {
+  try {
+    const st = await fetchJson('/api/state?page=' + currentPage + '&full=1');
+    stateData = st;
+    const v = st.vars || {};
+    const badge = document.getElementById('connBadge');
+    badge.textContent = '● 在线 · ' + (v.host || 'PC') + ' · ' + (v.ip || '');
+    badge.className = 'badge';
+    if (st.media_has_art && st.media_art_ver !== lastArtVer) {
+      lastArtVer = st.media_art_ver;
+      const img = new Image();
+      img.onload = () => { artImg = img; drawPreview(); };
+      img.src = '/api/art?v=' + lastArtVer;
+    }
+    drawPreview();
+  } catch (e) {
+    const badge = document.getElementById('connBadge');
+    badge.textContent = '○ 连接断开';
+    badge.className = 'badge offline';
+  }
+}
+
+// ---------------- Config Editor ----------------
+async function loadConfig() {
+  const res = await fetchJson('/api/config');
+  configData = res.config || { weather_city: '', port: 5789, keys: {} };
+  document.getElementById('cfgCity').value = configData.weather_city || '';
+  document.getElementById('cfgPort').value = configData.port || 5789;
+  document.getElementById('platformHint').textContent = '当前服务端系统: ' + (res.platform || 'unknown');
+  renderMacroList();
+}
+
+function renderMacroList() {
+  const list = document.getElementById('macroList');
+  list.innerHTML = '';
+  const keys = configData.keys || {};
+  const allKeys = [...new Set([...KEY_ORDER, ...Object.keys(keys)])];
+  allKeys.forEach(k => {
+    const cfg = keys[k] || { label: k, desc: '', color: '#00E5FF', type: 'app', target: '' };
+    const card = document.createElement('div');
+    card.className = 'macro-card';
+    card.dataset.key = k;
+    card.innerHTML = `
+      <div class="macro-key" style="border-color:${cfg.color || '#00E5FF'};color:${cfg.color || '#00E5FF'}">${k}</div>
+      <input class="m-label" value="${esc(cfg.label || '')}" placeholder="标签">
+      <select class="m-type">${TYPES.map(t => `<option value="${t}" ${cfg.type===t?'selected':''}>Win:${t}</option>`).join('')}</select>
+      <input class="m-target" value="${esc(cfg.target || '')}" placeholder="Windows 目标">
+      <select class="m-ltype"><option value="">Linux:同上</option>${TYPES.map(t => `<option value="${t}" ${cfg.linux_type===t?'selected':''}>Lin:${t}</option>`).join('')}</select>
+      <input class="m-ltarget" value="${esc(cfg.linux_target || '')}" placeholder="Linux 目标 (可选)">
+      <button class="btn sm primary" onclick="testMacro('${k}')">▶ 测试</button>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+}
+
+async function saveConfig() {
+  const keys = configData.keys || {};
+  document.querySelectorAll('.macro-card').forEach(card => {
+    const k = card.dataset.key;
+    const prev = keys[k] || {};
+    const entry = {
+      label: card.querySelector('.m-label').value.trim() || k,
+      desc: prev.desc || '',
+      color: prev.color || '#00E5FF',
+      type: card.querySelector('.m-type').value,
+      target: card.querySelector('.m-target').value.trim()
+    };
+    const lt = card.querySelector('.m-ltype').value;
+    const ltar = card.querySelector('.m-ltarget').value.trim();
+    if (lt) entry.linux_type = lt;
+    if (ltar) entry.linux_target = ltar;
+    keys[k] = entry;
+  });
+  const payload = {
+    _comment: configData._comment || 'KY-42C 实体快捷键配置（修改后自动热重载）',
+    weather_city: document.getElementById('cfgCity').value.trim(),
+    port: parseInt(document.getElementById('cfgPort').value, 10) || 5789,
+    keys
+  };
+  const res = await fetchJson('/api/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  if (res.ok) {
+    showToast('✓ 配置已保存并热重载');
+    pollState();
+  } else {
+    showToast('保存失败: ' + (res.msg || '未知错误'), true);
+  }
+}
+
+async function testMacro(key) {
+  const res = await fetchJson('/api/macro', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key })
+  });
+  showToast((res.ok ? '✓ ' : '✗ ') + key + ' · ' + (res.msg || ''), !res.ok);
+}
+
+// ---------------- Slot Assignment & Dashboard JSON Editor ----------------
+async function loadDashboardFileList() {
+  const res = await fetchJson('/api/dashboard_files');
+  dashFiles = res.files || [];
+  slotFiles = res.slots || dashFiles.slice(0, 10).map(f => f.file);
+  renderSlotList();
+  const sel = document.getElementById('dashSelect');
+  const prev = sel.value;
+  sel.innerHTML = '';
+  dashFiles.forEach((f, i) => {
+    const opt = document.createElement('option');
+    opt.value = f.file;
+    opt.textContent = (i + 1) + '. ' + resolveI18n(f.name) + '  [' + f.file + ']';
+    sel.appendChild(opt);
+  });
+  if (prev && dashFiles.some(f => f.file === prev)) sel.value = prev;
+  else if (slotFiles[currentPage - 1]) sel.value = slotFiles[currentPage - 1];
+  updateSuggestedAiFilename();
+  await loadSelectedDashboard(false);
+}
+
+// ---------------- AI Dashboard Prompt Builder & JSON Extractor ----------------
+function setAiIdea(text) {
+  document.getElementById('aiUserPrompt').value = text;
+}
+
+function updateSuggestedAiFilename() {
+  const inp = document.getElementById('aiSaveFilename');
+  if (!inp) return;
+  let maxN = dashFiles.length;
+  dashFiles.forEach(f => {
+    const m = /^(\d+)_/.exec(f.file);
+    if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+  });
+  const nextNum = String(maxN + 1).padStart(2, '0');
+  if (!inp.value.trim() || /^\d+_ai_custom\.json$/.test(inp.value.trim())) {
+    inp.value = nextNum + '_ai_custom.json';
+  }
+}
+
+function buildFullAiPrompt(userIdea) {
+  const idea = (userIdea || '').trim() || '请帮我设计一个美观、信息清晰、现代赛博暗色风格的桌面副屏仪表盘。';
+  return `你是一位精通 480×854 竖屏赛博桌面副屏（KY-42C Desk）UI 设计的专家。请严格按照以下声明式 JSON 规范，根据我的需求设计一套全新的仪表盘布局。
+
+【用户设计需求】
+${idea}
+
+【画布与安全区规范】
+- 虚拟分辨率固定为 480 × 854 px。
+- 有效内容区域：x 范围 12 ~ 468，y 范围 10 ~ 802（底部 y=810~854 为系统 1–0 页码栏，绝对不要覆盖）。
+- 所有卡片与文字禁止超出边界、禁止相互遮挡；配色需高对比度、美观现代。
+
+【顶层 JSON 结构】
+{
+  "name": "仪表盘中文或英文名称",
+  "background": "#060910",
+  "eq_stream": false,      // 若使用 spectrum 或 album_art 或歌词，设为 true
+  "astur_track": false,    // 若使用 astur_map 或 app_icon，设为 true
+  "arcade_demo": false,    // 若使用本地 arcade_demo，设为 true
+  "canvas_stream": "",     // 若使用 Python 长连接绘图 remote_canvas，填对应 app 名 (如 py_breakout / py_snake)
+  "widgets": [ ... ]       // 按绘制先后顺序（Z-order）排列；任意组件可加 "refresh_ms": 毫秒数 独立控制刷新频率
+}
+
+【全部可用的 Widget 组件类型及字段】
+1. card (圆角卡片): { "type":"card", "x":12, "y":10, "w":456, "h":120, "r":14, "fill":"#101624", "border":"#233352" }
+2. rect (纯色矩形/分割线): { "type":"rect", "x":24, "y":100, "w":432, "h":2, "color":"#233352" }
+3. text (文本，支持 {变量} 模板): { "type":"text", "x":26, "y":45, "size":22, "color":"#00E5FF", "align":"left|center|right", "bold":true, "mono":true, "max_w":420, "max_lines":1, "line_h":26, "text":"CPU {cpu_pct_s}" }
+   注意：y 是文字基线位置（约等于卡片顶部 + 字体大小 + 留白）。
+4. bar (横向进度条): { "type":"bar", "x":26, "y":120, "w":428, "h":14, "value":"cpu_pct", "fg":"auto:cpu_pct", "bg":"#1D273D" }
+5. ring (环形仪表): { "type":"ring", "cx":123, "cy":220, "r":60, "stroke":16, "value":"gpu_pct", "fg":"auto:gpu_pct", "bg":"#1D273D" }
+6. sparkline (单线或双线实时波形): { "type":"sparkline", "x":24, "y":180, "w":432, "h":80, "history":"cpu_hist", "fg":"#00E5FF", "bg":"#0A0F1A", "alpha":55, "history2":"gpu_hist", "fg2":"#BF5AF2" }
+7. core_bars (CPU 全核心实时柱状图): { "type":"core_bars", "x":24, "y":300, "w":432, "h":70, "source":"cpu_cores" }
+8. spectrum (20段实时音频频谱，需 eq_stream:true): { "type":"spectrum", "x":24, "y":420, "w":432, "h":120 }
+9. album_art (当前音乐封面，需 eq_stream:true): { "type":"album_art", "x":24, "y":100, "size":160, "border":"#BF5AF2" }
+10. weather_icon (天气图标): { "type":"weather_icon", "cx":96, "cy":200, "r":46, "source":"w_icon" }
+11. disk_list (磁盘分区列表): { "type":"disk_list", "x":26, "y":430, "w":428, "h":130, "max":3 }
+12. proc_list (Top 进程排行，show_bar 可选隐藏百分比条，row_h 可选行间距像素): { "type":"proc_list", "x":22, "y":100, "w":436, "max":10, "show_bar":true, "row_h":58 }
+13. forecast_row (未来多天天气预报): { "type":"forecast_row", "x":22, "y":640, "w":436, "h":110, "max":3 }
+14. macro_grid (快捷键按钮矩阵): { "type":"macro_grid", "x":22, "y":720, "w":436, "h":60, "cols":4, "compact":true, "keys":["F1","F2","F3","F4"] } (可用键: F1,F2,F3,F4,CALL,STAR,POUND,VOL_UP,VOL_DOWN)
+15. timer_card (交互式番茄钟/正计时卡片): { "type":"timer_card", "x":14, "y":106, "w":452, "h":360 }
+16. astur_map (桌面窗口实时小地图，需 astur_track:true): { "type":"astur_map", "x":12, "y":74, "w":456, "h":410 }
+17. app_icon (活动窗口图标): { "type":"app_icon", "x":28, "y":510, "size":56, "source":"astur_icon" }
+18. arcade_demo (手机端本地复古街机演示，需 arcade_demo:true): { "type":"arcade_demo", "x":12, "y":74, "w":456, "h":720 }
+19. remote_canvas (Python 端演算 + 长连接实时矢量绘图流): { "type":"remote_canvas", "x":12, "y":74, "w":456, "h":720, "app":"py_breakout", "fps":30 } (可用 app: py_breakout, py_snake)
+注：任意动态组件均支持可选属性 "refresh_ms"（如 200 / 500 / 1000 / 2500 / 10000 / 30000）单独控制该组件的刷新间隔。
+
+【可用颜色格式】
+- 固定十六进制色: "#00E5FF", "#30D158", "#FFD60A", "#FF9F0A", "#FF453A", "#BF5AF2", "#FF375F", "#F4F7FF", "#8B9BB8"
+- 动态负载/温度色: "auto:cpu_pct", "auto:gpu_pct", "auto:gpu_temp", "auto:ram_pct", "ref:proc_accent", "ref:media_accent"
+
+【可用文本模板变量 {var}】
+- 系统/时间: {host} {ip} {uptime} {conn_badge} {time_hm} {time_s} {time_hms} {date_str} {wday_cn} {wday_en} {bat_s}
+- CPU/内存: {cpu_pct_s} {cpu_ghz_s} {cpu_topo} {cpu_ncpu} {ram_pct_s} {ram_gb_s}
+- GPU/帧率: {gpu_name} {gpu_pct_s} {gpu_temp_s} {vram_s} {vram_pct_s} {gpu_clock} {gpu_power_s} {fps_str}
+- 磁盘/网络: {disk0_pct_s} {disk0_sub} {disk_io_s} {disk_r_mb} {disk_w_mb} {net_dn} {net_up} {net_dn_s} {net_up_s} {net_rx_mb} {net_tx_mb}
+- 天气: {w_city} {w_temp} {w_feels} {w_hum} {w_wind} {w_uv} {w_desc} {w_hi} {w_lo}
+- 媒体/歌词: {media_title} {media_artist} {media_pos} {media_dur} {media_badge} {media_lyric} {media_lyric_next}
+- 进程/窗口: {proc_title} {astur_layout} {astur_app} {astur_title} {astur_wins}
+
+【bar / ring 可用数值字段 (value)】
+cpu_pct, gpu_pct, gpu_temp, vram_pct, ram_pct, disk0_pct, media_pct
+
+【sparkline 可用历史数组字段 (history / history2)】
+cpu_hist, gpu_hist, ram_hist, net_dn_hist, net_up_hist
+
+【输出要求】
+请只输出一个合法、无注释、可直接被 JSON.parse 解析的 JSON 对象，并包裹在 \`\`\`json 代码块中。`;
+}
+
+async function copyFullAiPrompt() {
+  const full = buildFullAiPrompt(document.getElementById('aiUserPrompt').value);
+  const prev = document.getElementById('aiPromptPreview');
+  prev.value = full;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(full);
+    } else {
+      throw new Error('fallback');
+    }
+  } catch (e) {
+    const tmp = document.createElement('textarea');
+    tmp.value = full;
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand('copy');
+    document.body.removeChild(tmp);
+  }
+  showToast('✓ 已复制完整 Prompt（含全部组件规范与变量）！');
+}
+
+function togglePromptPreview() {
+  const prev = document.getElementById('aiPromptPreview');
+  if (prev.style.display === 'none') {
+    prev.value = buildFullAiPrompt(document.getElementById('aiUserPrompt').value);
+    prev.style.display = 'block';
+  } else {
+    prev.style.display = 'none';
+  }
+}
+
+function tryParseRelaxedJson(text) {
+  let s = String(text || '').trim();
+  try { return JSON.parse(s); } catch (e) {}
+  // Strip single-line // comments (outside strings) & trailing commas if AI accidentally added them
+  s = s.replace(/^\s*\/\/.*$/gm, '').replace(/,\s*([}\]])/g, '$1');
+  try { return JSON.parse(s); } catch (e) { return null; }
+}
+
+function extractDashboardJsonFromReply(raw) {
+  if (!raw || !raw.trim()) return null;
+  // 1. Check fenced ```json ... ``` or ``` ... ``` blocks first
+  const fenceRe = /```(?:json)?\s*([\s\S]*?)```/gi;
+  let m, fallbackObj = null;
+  while ((m = fenceRe.exec(raw)) !== null) {
+    const obj = tryParseRelaxedJson(m[1]);
+    if (obj && typeof obj === 'object') {
+      if (Array.isArray(obj.widgets)) return obj;
+      if (!fallbackObj) fallbackObj = obj;
+    }
+  }
+  // 2. Try parsing the entire raw text directly
+  const direct = tryParseRelaxedJson(raw);
+  if (direct && typeof direct === 'object' && Array.isArray(direct.widgets)) return direct;
+
+  // 3. Balanced brace scanner for JSON object containing "widgets"
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] !== '{') continue;
+    let depth = 0, inStr = false, escCh = false;
+    for (let j = i; j < raw.length; j++) {
+      const ch = raw[j];
+      if (inStr) {
+        if (escCh) escCh = false;
+        else if (ch === '\\') escCh = true;
+        else if (ch === '"') inStr = false;
+      } else {
+        if (ch === '"') inStr = true;
+        else if (ch === '{') depth++;
+        else if (ch === '}') {
+          depth--;
+          if (depth === 0) {
+            const sub = raw.slice(i, j + 1);
+            if (sub.includes('"widgets"')) {
+              const obj = tryParseRelaxedJson(sub);
+              if (obj && Array.isArray(obj.widgets)) return obj;
+            }
+            break;
+          }
+        }
+      }
+    }
+  }
+  return fallbackObj;
+}
+
+function extractAndPreviewAiJson() {
+  const raw = document.getElementById('aiReplyInput').value;
+  const obj = extractDashboardJsonFromReply(raw);
+  const badge = document.getElementById('aiExtractBadge');
+  if (!obj || !Array.isArray(obj.widgets)) {
+    badge.textContent = '✗ 未检测到有效的仪表盘 JSON';
+    badge.style.color = 'var(--red)';
+    showToast('未在回复中找到包含 widgets 的有效 JSON', true);
+    return;
+  }
+  const pretty = JSON.stringify(obj, null, 2);
+  document.getElementById('aiExtractedJson').value = pretty;
+  badge.textContent = '✓ 已提取：' + (obj.name || '未命名') + ' (' + obj.widgets.length + ' 个组件)';
+  badge.style.color = 'var(--green)';
+
+  // Live preview immediately on the left 480x854 phone canvas!
+  previewOverrideSpec = obj;
+  previewOverrideTitle = 'AI 预览 · ' + (obj.name || '未命名');
+  renderPagePills();
+  drawPreview();
+  showToast('✓ 提取成功，已在左侧 480×854 画面实时预览！');
+}
+
+async function saveAiDashboard() {
+  const txt = document.getElementById('aiExtractedJson').value.trim();
+  if (!txt) { showToast('请先点击「自动提取 JSON 并实时预览」', true); return; }
+  let obj;
+  try { obj = JSON.parse(txt); } catch (e) { showToast('JSON 语法有误: ' + e.message, true); return; }
+  let fn = document.getElementById('aiSaveFilename').value.trim();
+  if (!fn) { updateSuggestedAiFilename(); fn = document.getElementById('aiSaveFilename').value.trim(); }
+  if (!fn.toLowerCase().endsWith('.json')) fn += '.json';
+  const res = await fetchJson('/api/dashboard', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ file: fn, content: JSON.stringify(obj, null, 2) })
+  });
+  if (res.ok) {
+    await loadDashboardFileList();
+    await loadLayouts();
+    showToast('✓ 已保存为 ' + fn + '，可在「按键仪表盘分配」下拉菜单中选用！');
+  } else {
+    showToast('保存失败: ' + (res.msg || ''), true);
+  }
+}
+
+function renderSlotList() {
+  const box = document.getElementById('slotList');
+  if (!box) return;
+  box.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const keyLbl = (i === 9) ? '按键 0' : ('按键 ' + (i + 1));
+    const curFile = slotFiles[i] || (dashFiles[i] ? dashFiles[i].file : '');
+    const card = document.createElement('div');
+    card.className = 'slot-card';
+    card.innerHTML = `
+      <div class="macro-key">${keyLbl}</div>
+      <select class="slot-sel" data-idx="${i}" onchange="onSlotDropdownChange(${i}, this.value)">
+        ${dashFiles.map(f => `<option value="${esc(f.file)}" ${f.file===curFile?'selected':''}>${esc(resolveI18n(f.name))} (${esc(f.file)})</option>`).join('')}
+      </select>
+      <button class="btn sm primary" onclick="previewDashboardFile(document.querySelector('.slot-sel[data-idx=&quot;${i}&quot;]').value, '${keyLbl}')">👁 预览</button>
+    `;
+    box.appendChild(card);
+  }
+}
+
+async function onSlotDropdownChange(idx, file) {
+  slotFiles[idx] = file;
+  const keyLbl = (idx === 9) ? '按键 0' : ('按键 ' + (idx + 1));
+  await previewDashboardFile(file, keyLbl + ' · 预览');
+}
+
+async function previewDashboardFile(file, prefix) {
+  if (!file) return;
+  const res = await fetchJson('/api/dashboard?file=' + encodeURIComponent(file));
+  if (res.ok) {
+    try {
+      const obj = JSON.parse(res.content);
+      previewOverrideSpec = obj;
+      previewOverrideTitle = (prefix ? (prefix + ' · ') : '') + (obj.name || file);
+      renderPagePills();
+      drawPreview();
+    } catch (e) {}
+  }
+}
+
+async function saveSlots() {
+  const sels = Array.from(document.querySelectorAll('.slot-sel'));
+  const newSlots = sels.map(s => s.value).filter(Boolean);
+  const res = await fetchJson('/api/slots', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slots: newSlots })
+  });
+  if (res.ok) {
+    slotFiles = res.slots || newSlots;
+    previewOverrideSpec = null;
+    await loadLayouts();
+    await pollState();
+    showToast('✓ 按键仪表盘分配已保存，手机端将自动同步！');
+  } else {
+    showToast('保存失败: ' + (res.msg || ''), true);
+  }
+}
+
+async function loadSelectedDashboard(alsoPreview = true) {
+  const file = document.getElementById('dashSelect').value;
+  if (!file) return;
+  const res = await fetchJson('/api/dashboard?file=' + encodeURIComponent(file));
+  if (res.ok) {
+    setEditorContent(res.content, true);
+    if (alsoPreview) {
+      try {
+        const obj = JSON.parse(res.content);
+        previewOverrideSpec = obj;
+        previewOverrideTitle = '预览 · ' + (obj.name || file);
+        renderPagePills();
+        drawPreview();
+      } catch (e) {}
+    }
+  }
+}
+
+function formatJson() {
+  const ta = document.getElementById('jsonEditor');
+  try {
+    const formatted = JSON.stringify(JSON.parse(ta.value), null, 2);
+    pushUndoSnapshot(true);
+    ta.value = formatted;
+    pushUndoSnapshot(true);
+    syncCodeEditor();
+    showToast('✓ JSON 已格式化');
+  } catch (e) {
+    showToast('JSON 语法错误: ' + e.message, true);
+  }
+}
+
+// ---------------- Cyber JSON Code Editor (Highlight, Auto-Pair, Indent, Multi Undo/Redo) ----------------
+const edTa = document.getElementById('jsonEditor');
+const edHi = document.getElementById('codeHighlight');
+const edGutter = document.getElementById('codeGutter');
+const edStatus = document.getElementById('jsonValidStatus');
+const undoStack = [];
+const redoStack = [];
+const MAX_UNDO = 200;
+let lastUndoTs = 0;
+
+function escHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function highlightJson(code) {
+  const tokenRe = /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?|[{}\[\]:,])/g;
+  let out = '', last = 0, m;
+  while ((m = tokenRe.exec(code)) !== null) {
+    if (m.index > last) out += escHtml(code.slice(last, m.index));
+    const tok = m[0];
+    let cls = 'jp';
+    if (tok[0] === '"') cls = m[2] ? 'jk' : 'js';
+    else if (tok === 'true' || tok === 'false' || tok === 'null') cls = 'jb';
+    else if (/[-\d]/.test(tok[0])) cls = 'jn';
+    out += '<span class="' + cls + '">' + escHtml(tok) + '</span>';
+    last = tokenRe.lastIndex;
+  }
+  if (last < code.length) out += escHtml(code.slice(last));
+  return out + (code.endsWith('\n') ? ' ' : '');
+}
+
+function syncCodeEditor() {
+  const val = edTa.value;
+  edHi.innerHTML = highlightJson(val);
+  const lines = val.split('\n').length;
+  let nums = '';
+  for (let i = 1; i <= lines; i++) nums += i + (i < lines ? '\n' : '');
+  edGutter.textContent = nums;
+  edHi.scrollTop = edTa.scrollTop;
+  edHi.scrollLeft = edTa.scrollLeft;
+  edGutter.scrollTop = edTa.scrollTop;
+  try {
+    const parsed = JSON.parse(val);
+    edStatus.textContent = '✓ JSON 合法 · ' + lines + ' 行' + (Array.isArray(parsed.widgets) ? (' · ' + parsed.widgets.length + ' 组件') : '');
+    edStatus.style.color = 'var(--green)';
+  } catch (e) {
+    edStatus.textContent = '✗ ' + e.message;
+    edStatus.style.color = 'var(--red)';
+  }
+}
+
+function pushUndoSnapshot(force) {
+  const now = Date.now();
+  const snap = { v: edTa.value, s: edTa.selectionStart, e: edTa.selectionEnd };
+  const top = undoStack[undoStack.length - 1];
+  if (top && top.v === snap.v) return;
+  if (!force && top && (now - lastUndoTs) < 450) {
+    undoStack[undoStack.length - 1] = snap;
+  } else {
+    undoStack.push(snap);
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+  }
+  redoStack.length = 0;
+  lastUndoTs = now;
+}
+
+function setEditorContent(text, resetHistory) {
+  edTa.value = text;
+  if (resetHistory) {
+    undoStack.length = 0;
+    redoStack.length = 0;
+    undoStack.push({ v: text, s: 0, e: 0 });
+  }
+  syncCodeEditor();
+}
+
+function editorUndo() {
+  if (undoStack.length <= 1) return;
+  const cur = undoStack.pop();
+  redoStack.push(cur);
+  const prev = undoStack[undoStack.length - 1];
+  edTa.value = prev.v;
+  edTa.setSelectionRange(prev.s, prev.e);
+  edTa.focus();
+  syncCodeEditor();
+}
+
+function editorRedo() {
+  if (redoStack.length === 0) return;
+  const next = redoStack.pop();
+  undoStack.push(next);
+  edTa.value = next.v;
+  edTa.setSelectionRange(next.s, next.e);
+  edTa.focus();
+  syncCodeEditor();
+}
+
+function replaceEditorRange(start, end, insert, selOffsetStart, selOffsetEnd) {
+  pushUndoSnapshot(true);
+  const v = edTa.value;
+  edTa.value = v.slice(0, start) + insert + v.slice(end);
+  const s = start + (selOffsetStart !== undefined ? selOffsetStart : insert.length);
+  const e = start + (selOffsetEnd !== undefined ? selOffsetEnd : s - start);
+  edTa.setSelectionRange(s, e);
+  pushUndoSnapshot(true);
+  syncCodeEditor();
+}
+
+edTa.addEventListener('scroll', () => {
+  edHi.scrollTop = edTa.scrollTop;
+  edHi.scrollLeft = edTa.scrollLeft;
+  edGutter.scrollTop = edTa.scrollTop;
+  hideAc();
+});
+
+edTa.addEventListener('blur', () => setTimeout(hideAc, 120));
+
+edTa.addEventListener('input', () => {
+  pushUndoSnapshot(false);
+  syncCodeEditor();
+  updateAutocomplete();
+});
+
+// ---------------- Context-Aware JSON Autocomplete ----------------
+const acPopup = document.getElementById('acPopup');
+const _measureCanvas = document.createElement('canvas');
+const _measureCtx = _measureCanvas.getContext('2d');
+
+const TOP_LEVEL_PROPS = [
+  { k: 'name', d: '仪表盘名称', v: '""', cur: -1 },
+  { k: 'background', d: '背景色 (#060910)', v: '"#060910"', cur: -1 },
+  { k: 'refresh_ms', d: '页面默认刷新间隔 (ms)', v: '500' },
+  { k: 'eq_stream', d: '启用音频频谱/封面流', v: 'false' },
+  { k: 'astur_track', d: '启用桌面窗口跟踪', v: 'false' },
+  { k: 'arcade_demo', d: '启用本地街机演示', v: 'false' },
+  { k: 'canvas_stream', d: 'Python 长连接绘图流 app', v: '"py_breakout"', cur: -1 },
+  { k: 'widgets', d: '组件列表 (Z-order)', v: '[\n  \n]', cur: -2 }
+];
+
+const WIDGET_TYPES = [
+  { k: 'card', d: '圆角卡片容器' },
+  { k: 'rect', d: '纯色矩形 / 分割线' },
+  { k: 'text', d: '文本 (支持 {变量} 模板)' },
+  { k: 'bar', d: '横向进度条' },
+  { k: 'ring', d: '环形进度仪表' },
+  { k: 'sparkline', d: '单线/双线实时波形图' },
+  { k: 'core_bars', d: 'CPU 全核心柱状图' },
+  { k: 'spectrum', d: '20段实时音频频谱' },
+  { k: 'album_art', d: '当前播放音乐封面' },
+  { k: 'weather_icon', d: '天气图标' },
+  { k: 'disk_list', d: '磁盘分区列表' },
+  { k: 'proc_list', d: 'Top 进程排行 (CPU/内存)' },
+  { k: 'forecast_row', d: '未来多天天气预报' },
+  { k: 'macro_grid', d: '快捷键按钮矩阵' },
+  { k: 'timer_card', d: '交互式番茄钟/计时器' },
+  { k: 'astur_map', d: 'Astur 桌面窗口小地图' },
+  { k: 'app_icon', d: '当前活动窗口图标' },
+  { k: 'arcade_demo', d: '手机端本地复古街机演示' },
+  { k: 'remote_canvas', d: 'Python 长连接实时绘图画布' }
+];
+
+const P = {
+  type: { k: 'type', d: '组件类型', v: '""', cur: -1 },
+  x: { k: 'x', d: '左上角 X (12~468)', v: '12' },
+  y: { k: 'y', d: '左上角/基线 Y (10~802)', v: '10' },
+  w: { k: 'w', d: '宽度 (px)', v: '456' },
+  h: { k: 'h', d: '高度 (px)', v: '120' },
+  r: { k: 'r', d: '圆角/半径 (px)', v: '14' },
+  cx: { k: 'cx', d: '圆心 X', v: '120' },
+  cy: { k: 'cy', d: '圆心 Y', v: '200' },
+  stroke: { k: 'stroke', d: '圆环线条粗细 (px)', v: '16' },
+  size: { k: 'size', d: '字号/图标尺寸 (px)', v: '20' },
+  fill: { k: 'fill', d: '填充颜色', v: '"#101624"', cur: -1 },
+  border: { k: 'border', d: '边框颜色', v: '"#233352"', cur: -1 },
+  color: { k: 'color', d: '颜色 (#HEX / auto:...)', v: '"#00E5FF"', cur: -1 },
+  fg: { k: 'fg', d: '前景色 (#HEX / auto:...)', v: '"#00E5FF"', cur: -1 },
+  fg2: { k: 'fg2', d: '第二条波形颜色', v: '"#BF5AF2"', cur: -1 },
+  bg: { k: 'bg', d: '轨道/背景色', v: '"#1D273D"', cur: -1 },
+  alpha: { k: 'alpha', d: '波形面积透明度 (0~255)', v: '55' },
+  text: { k: 'text', d: '文本内容 (支持 {变量})', v: '""', cur: -1 },
+  align: { k: 'align', d: '对齐方式 (left/center/right)', v: '"left"', cur: -1 },
+  bold: { k: 'bold', d: '是否加粗', v: 'true' },
+  mono: { k: 'mono', d: '是否等宽字体', v: 'true' },
+  max_w: { k: 'max_w', d: '自动换行最大宽度', v: '420' },
+  max_lines: { k: 'max_lines', d: '最大行数', v: '1' },
+  line_h: { k: 'line_h', d: '多行行高 (px)', v: '24' },
+  value: { k: 'value', d: '绑定数值字段 (如 cpu_pct)', v: '"cpu_pct"', cur: -1 },
+  history: { k: 'history', d: '主历史数组 (如 cpu_hist)', v: '"cpu_hist"', cur: -1 },
+  history2: { k: 'history2', d: '副历史数组 (如 gpu_hist)', v: '"gpu_hist"', cur: -1 },
+  source: { k: 'source', d: '数据源字段', v: '""', cur: -1 },
+  max: { k: 'max', d: '最大显示条数', v: '10' },
+  show_bar: { k: 'show_bar', d: '是否显示百分比进度条', v: 'true' },
+  row_h: { k: 'row_h', d: '进程列表行间距 (px)', v: '34' },
+  cols: { k: 'cols', d: '网格列数', v: '4' },
+  compact: { k: 'compact', d: '紧凑单行样式', v: 'true' },
+  keys: { k: 'keys', d: '显示按键数组', v: '["F1", "F2", "F3", "F4"]' },
+  refresh_ms: { k: 'refresh_ms', d: '组件独立刷新间隔 (ms)', v: '1000' },
+  app: { k: 'app', d: 'Python 绘图流应用名', v: '"py_breakout"', cur: -1 },
+  fps: { k: 'fps', d: '长连接推帧率 (5~60 FPS)', v: '30' }
+};
+
+const WIDGET_SCHEMAS = {
+  card: [P.type, P.x, P.y, P.w, P.h, P.r, P.fill, P.border],
+  rect: [P.type, P.x, P.y, P.w, P.h, P.color],
+  text: [P.type, P.x, P.y, P.text, P.size, P.color, P.align, P.bold, P.mono, P.max_w, P.max_lines, P.line_h, P.refresh_ms],
+  bar: [P.type, P.x, P.y, P.w, P.h, P.value, P.fg, P.bg, P.refresh_ms],
+  ring: [P.type, P.cx, P.cy, P.r, P.stroke, P.value, P.fg, P.bg, P.refresh_ms],
+  sparkline: [P.type, P.x, P.y, P.w, P.h, P.history, P.fg, P.bg, P.alpha, P.history2, P.fg2, P.refresh_ms],
+  core_bars: [P.type, P.x, P.y, P.w, P.h, P.source, P.refresh_ms],
+  spectrum: [P.type, P.x, P.y, P.w, P.h, P.refresh_ms],
+  album_art: [P.type, P.x, P.y, P.size, P.border, P.refresh_ms],
+  weather_icon: [P.type, P.cx, P.cy, P.r, P.source, P.refresh_ms],
+  disk_list: [P.type, P.x, P.y, P.w, P.h, P.max, P.refresh_ms],
+  proc_list: [P.type, P.x, P.y, P.w, P.max, P.show_bar, P.row_h, P.refresh_ms],
+  forecast_row: [P.type, P.x, P.y, P.w, P.h, P.max, P.refresh_ms],
+  macro_grid: [P.type, P.x, P.y, P.w, P.h, P.cols, P.compact, P.keys, P.refresh_ms],
+  timer_card: [P.type, P.x, P.y, P.w, P.h, P.refresh_ms],
+  astur_map: [P.type, P.x, P.y, P.w, P.h, P.refresh_ms],
+  app_icon: [P.type, P.x, P.y, P.size, P.source, P.refresh_ms],
+  arcade_demo: [P.type, P.x, P.y, P.w, P.h, P.refresh_ms],
+  remote_canvas: [P.type, P.x, P.y, P.w, P.h, P.app, P.fps]
+};
+
+const FIELD_ENUMS = {
+  type: WIDGET_TYPES,
+  app: [
+    { k: 'py_breakout', d: 'Python 赛博霓虹打砖块 (30FPS)' },
+    { k: 'py_snake', d: 'Python 量子贪吃蛇 AI (30FPS)' }
+  ],
+  canvas_stream: [
+    { k: 'py_breakout', d: 'Python 赛博霓虹打砖块 (30FPS)' },
+    { k: 'py_snake', d: 'Python 量子贪吃蛇 AI (30FPS)' }
+  ],
+  align: [
+    { k: 'left', d: '左对齐' },
+    { k: 'center', d: '居中对齐' },
+    { k: 'right', d: '右对齐' }
+  ],
+  value: [
+    { k: 'cpu_pct', d: 'CPU 占用率 (%)' },
+    { k: 'gpu_pct', d: 'GPU 占用率 (%)' },
+    { k: 'gpu_temp', d: 'GPU 温度 (°C)' },
+    { k: 'vram_pct', d: '显存占用率 (%)' },
+    { k: 'ram_pct', d: '内存占用率 (%)' },
+    { k: 'disk0_pct', d: '主磁盘占用率 (%)' },
+    { k: 'media_pct', d: '媒体播放进度 (%)' }
+  ],
+  history: [
+    { k: 'cpu_hist', d: 'CPU 历史波形' },
+    { k: 'gpu_hist', d: 'GPU 历史波形' },
+    { k: 'ram_hist', d: '内存历史波形' },
+    { k: 'net_dn_hist', d: '网络下行历史波形' },
+    { k: 'net_up_hist', d: '网络上行历史波形' }
+  ],
+  history2: [
+    { k: 'gpu_hist', d: 'GPU 历史波形' },
+    { k: 'cpu_hist', d: 'CPU 历史波形' },
+    { k: 'ram_hist', d: '内存历史波形' },
+    { k: 'net_up_hist', d: '网络上行历史波形' },
+    { k: 'net_dn_hist', d: '网络下行历史波形' }
+  ],
+  source: [
+    { k: 'cpu_cores', d: 'CPU 各核心占用' },
+    { k: 'w_icon', d: '天气图标代码' },
+    { k: 'astur_icon', d: 'Astur 活动应用图标' }
+  ],
+  _color: [
+    { k: '#00E5FF', d: '赛博青 (Cyan)' },
+    { k: '#30D158', d: '荧光绿 (Green)' },
+    { k: '#FFD60A', d: '琥珀黄 (Amber)' },
+    { k: '#FF9F0A', d: '警示橙 (Orange)' },
+    { k: '#FF453A', d: '告警红 (Red)' },
+    { k: '#BF5AF2', d: '霓虹紫 (Purple)' },
+    { k: '#F4F7FF', d: '高亮白 (White)' },
+    { k: '#8B9BB8', d: '次级灰 (Muted)' },
+    { k: '#101624', d: '卡片深蓝 (Card)' },
+    { k: '#233352', d: '卡片边框 (Border)' },
+    { k: 'auto:cpu_pct', d: '按 CPU 负载自动变色' },
+    { k: 'auto:gpu_pct', d: '按 GPU 负载自动变色' },
+    { k: 'auto:gpu_temp', d: '按 GPU 温度自动变色' },
+    { k: 'auto:ram_pct', d: '按内存负载自动变色' },
+    { k: 'ref:proc_accent', d: '跟随进程模式主题色' },
+    { k: 'ref:media_accent', d: '跟随媒体播放主题色' }
+  ]
+};
+
+let acState = null; // { mode:'key'|'val', header, items, idx, replaceStart, replaceEnd, fieldName }
+
+function hideAc() {
+  acState = null;
+  acPopup.classList.remove('show');
+}
+
+function buildObjInfo(slice, objDepth, curInStr, curStrStart) {
+  const typeMatch = /"type"\s*:\s*"([^"]+)"/.exec(slice);
+  const existingKeys = new Set();
+  const keyRe = /"([a-zA-Z0-9_]+)"\s*:/g;
+  let km;
+  while ((km = keyRe.exec(slice)) !== null) existingKeys.add(km[1]);
+  return {
+    isRoot: objDepth === 1,
+    widgetType: typeMatch ? typeMatch[1] : null,
+    existingKeys,
+    curInStr,
+    curStrStart
+  };
+}
+
+function findEnclosingObject(text, pos) {
+  const stack = [];
+  let inStr = false, curInStr = false, curStrStart = -1;
+  let objStart = -1, objDepth = 0;
+
+  for (let i = 0; i < text.length; i++) {
+    if (i === pos) {
+      curInStr = inStr;
+      if (stack.length > 0) {
+        objStart = stack[stack.length - 1];
+        objDepth = stack.length;
+      }
+      if (objStart < 0) return null;
+    }
+    const ch = text[i];
+    if (ch === '"' && text[i - 1] !== '\\') {
+      if (!inStr) { inStr = true; if (i < pos) curStrStart = i; }
+      else { inStr = false; }
+      continue;
+    }
+    if (inStr) continue;
+    if (ch === '{') {
+      stack.push(i);
+    } else if (ch === '}') {
+      const openIdx = stack.pop();
+      if (i >= pos && openIdx === objStart) {
+        return buildObjInfo(text.slice(objStart, i + 1), objDepth, curInStr, curStrStart);
+      }
+    }
+  }
+  if (pos === text.length) {
+    curInStr = inStr;
+    if (stack.length > 0) {
+      objStart = stack[stack.length - 1];
+      objDepth = stack.length;
+    }
+  }
+  if (objStart < 0) return null;
+  return buildObjInfo(text.slice(objStart), objDepth, curInStr, curStrStart);
+}
+
+function detectJsonAcContext(text, pos) {
+  const obj = findEnclosingObject(text, pos);
+  if (!obj || !obj.curInStr || obj.curStrStart < 0) return null;
+
+  const prefix = text.slice(obj.curStrStart + 1, pos);
+  if (prefix.includes('\n')) return null;
+  const beforeQuote = text.slice(0, obj.curStrStart);
+
+  // 1. Inside string value: "fieldName": "prefix<caret>
+  const valM = /"([a-zA-Z0-9_]+)"\s*:\s*$/.exec(beforeQuote);
+  if (valM) {
+    const field = valM[1];
+    let pool = FIELD_ENUMS[field];
+    if (!pool && /^(color|fg|fg2|bg|fill|border|background)$/.test(field)) pool = FIELD_ENUMS._color;
+    if (!pool) return null;
+    const pLow = prefix.toLowerCase();
+    const items = pool.filter(it => it.k.toLowerCase().includes(pLow) || it.d.toLowerCase().includes(pLow));
+    if (!items.length) return null;
+    return {
+      mode: 'val',
+      fieldName: field,
+      header: field === 'type' ? '候选组件类型 (type)' : ('候选值 · ' + field),
+      items,
+      idx: 0,
+      replaceStart: obj.curStrStart + 1,
+      replaceEnd: pos
+    };
+  }
+
+  // 2. Inside property key string (after '{', ',', or start of a new line inside object)
+  if (!/^[a-zA-Z0-9_]*$/.test(prefix)) return null;
+  const pLow = prefix.toLowerCase();
+  let pool, header;
+  if (obj.isRoot) {
+    pool = TOP_LEVEL_PROPS;
+    header = '顶层属性';
+  } else if (obj.widgetType && WIDGET_SCHEMAS[obj.widgetType]) {
+    pool = WIDGET_SCHEMAS[obj.widgetType];
+    header = '属性 · ' + obj.widgetType;
+  } else {
+    pool = [P.type, P.x, P.y, P.w, P.h, P.r, P.cx, P.cy, P.size, P.text, P.color, P.fill, P.border];
+    header = '通用组件属性 (建议先填 type)';
+  }
+  const filtered = pool.filter(it => it.k.toLowerCase().includes(pLow) || it.d.toLowerCase().includes(pLow));
+  filtered.sort((a, b) => {
+    const au = obj.existingKeys.has(a.k) ? 1 : 0;
+    const bu = obj.existingKeys.has(b.k) ? 1 : 0;
+    if (au !== bu) return au - bu;
+    const as = a.k.toLowerCase().startsWith(pLow) ? 0 : 1;
+    const bs = b.k.toLowerCase().startsWith(pLow) ? 0 : 1;
+    return as - bs;
+  });
+  if (!filtered.length) return null;
+  return {
+    mode: 'key',
+    fieldName: null,
+    header,
+    items: filtered,
+    idx: 0,
+    replaceStart: obj.curStrStart + 1,
+    replaceEnd: pos
+  };
+}
+
+function positionAcPopup(pos) {
+  const before = edTa.value.slice(0, pos);
+  const lines = before.split('\n');
+  const lineIdx = lines.length - 1;
+  const colText = lines[lineIdx];
+  _measureCtx.font = getComputedStyle(edTa).font || '13px ui-monospace, Consolas, monospace';
+  const colPx = _measureCtx.measureText(colText).width;
+  const stage = edTa.parentElement;
+  const stageW = stage.clientWidth, stageH = stage.clientHeight;
+  let left = 12 + colPx - edTa.scrollLeft;
+  let top = 12 + (lineIdx + 1) * 20 - edTa.scrollTop + 2;
+  const popW = Math.min(360, stageW - 16);
+  if (left + popW > stageW - 12) left = Math.max(8, stageW - popW - 12);
+  const popH = Math.min(240, acPopup.scrollHeight || 200);
+  if (top + popH > stageH - 6) top = Math.max(6, top - 20 - popH - 6);
+  acPopup.style.left = Math.max(6, left) + 'px';
+  acPopup.style.top = Math.max(6, top) + 'px';
+}
+
+function renderAcPopup() {
+  if (!acState || !acState.items.length) { hideAc(); return; }
+  let html = '<div class="ac-hdr"><span>' + escHtml(acState.header) + '</span><span>↑↓ 选择 · Enter/Tab 确认</span></div>';
+  acState.items.forEach((it, i) => {
+    const cls = 'ac-item' + (acState.mode === 'val' ? ' ac-val' : '') + (i === acState.idx ? ' active' : '');
+    html += '<div class="' + cls + '" data-i="' + i + '"><span class="ac-label">' + escHtml(it.k) + '</span><span class="ac-desc">' + escHtml(it.d) + '</span></div>';
+  });
+  acPopup.innerHTML = html;
+  acPopup.classList.add('show');
+  positionAcPopup(edTa.selectionStart);
+  const activeEl = acPopup.querySelector('.ac-item.active');
+  if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+}
+
+function updateAutocomplete() {
+  if (edTa.selectionStart !== edTa.selectionEnd) { hideAc(); return; }
+  const ctx = detectJsonAcContext(edTa.value, edTa.selectionStart);
+  if (!ctx) { hideAc(); return; }
+  acState = ctx;
+  renderAcPopup();
+}
+
+function acceptAutocomplete(index) {
+  if (!acState) return;
+  const item = acState.items[index !== undefined ? index : acState.idx];
+  if (!item) { hideAc(); return; }
+  const v = edTa.value;
+  const rs = acState.replaceStart;
+  let re = acState.replaceEnd;
+  const mode = acState.mode;
+  hideAc();
+
+  if (mode === 'val') {
+    // Replace remaining characters inside current string value up to closing quote
+    let endQ = re;
+    while (endQ < v.length && v[endQ] !== '"' && v[endQ] !== '\n') endQ++;
+    const hasCloseQ = (v[endQ] === '"');
+    const ins = item.k;
+    replaceEditorRange(rs, endQ, ins, ins.length + (hasCloseQ ? 1 : 0), ins.length + (hasCloseQ ? 1 : 0));
+    return;
+  }
+
+  // mode === 'key'
+  let endQ = re;
+  while (endQ < v.length && v[endQ] !== '"' && v[endQ] !== '\n') endQ++;
+  const hasCloseQ = (v[endQ] === '"');
+  const afterQ = v.slice(hasCloseQ ? endQ + 1 : endQ);
+  if (/^\s*:/.test(afterQ)) {
+    // Already followed by ':', just replace the key name
+    replaceEditorRange(rs, endQ, item.k, item.k.length + (hasCloseQ ? 1 : 0), item.k.length + (hasCloseQ ? 1 : 0));
+  } else {
+    // Insert key": defaultVal and place caret nicely
+    const defVal = item.v !== undefined ? item.v : '""';
+    const ins = item.k + '": ' + defVal;
+    const caretPos = item.cur !== undefined ? (ins.length + item.cur) : ins.length;
+    const replaceUntil = hasCloseQ ? endQ + 1 : endQ;
+    replaceEditorRange(rs, replaceUntil, ins, caretPos, caretPos);
+    if (item.k === 'type' || item.k === 'align' || item.k === 'value' || item.k === 'history' || item.k === 'history2' || item.k === 'source') {
+      setTimeout(updateAutocomplete, 0);
+    }
+  }
+}
+
+acPopup.addEventListener('mousedown', ev => {
+  const row = ev.target.closest('.ac-item');
+  if (!row) return;
+  ev.preventDefault();
+  acceptAutocomplete(parseInt(row.dataset.i, 10));
+});
+
+const PAIRS = { '{': '}', '[': ']', '(': ')', '"': '"' };
+const CLOSERS = new Set(['}', ']', ')', '"']);
+
+edTa.addEventListener('keydown', ev => {
+  const mod = ev.ctrlKey || ev.metaKey;
+  if (ev.altKey && (ev.key === '/' || ev.code === 'Slash')) {
+    ev.preventDefault(); updateAutocomplete(); return;
+  }
+  if (acState && acPopup.classList.contains('show')) {
+    if (ev.key === 'ArrowDown') {
+      ev.preventDefault();
+      acState.idx = (acState.idx + 1) % acState.items.length;
+      renderAcPopup();
+      return;
+    }
+    if (ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      acState.idx = (acState.idx - 1 + acState.items.length) % acState.items.length;
+      renderAcPopup();
+      return;
+    }
+    if (ev.key === 'Enter' || ev.key === 'Tab') {
+      ev.preventDefault();
+      acceptAutocomplete();
+      return;
+    }
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      hideAc();
+      return;
+    }
+  }
+  if (mod && ev.key.toLowerCase() === 'z' && !ev.shiftKey) {
+    ev.preventDefault(); editorUndo(); return;
+  }
+  if ((mod && ev.key.toLowerCase() === 'y') || (mod && ev.shiftKey && ev.key.toLowerCase() === 'z')) {
+    ev.preventDefault(); editorRedo(); return;
+  }
+  if (mod && ev.key.toLowerCase() === 's') {
+    ev.preventDefault(); saveDashboard(); return;
+  }
+
+  const s = edTa.selectionStart, e = edTa.selectionEnd, v = edTa.value;
+
+  // Tab / Shift+Tab smart indent & multi-line block indent
+  if (ev.key === 'Tab') {
+    ev.preventDefault();
+    if (s === e && !ev.shiftKey) {
+      replaceEditorRange(s, e, '  ');
+      return;
+    }
+    const lineStart = v.lastIndexOf('\n', s - 1) + 1;
+    const block = v.slice(lineStart, e);
+    const lines = block.split('\n');
+    let newBlock;
+    if (ev.shiftKey) {
+      newBlock = lines.map(l => l.startsWith('  ') ? l.slice(2) : (l.startsWith('\t') || l.startsWith(' ') ? l.slice(1) : l)).join('\n');
+    } else {
+      newBlock = lines.map(l => '  ' + l).join('\n');
+    }
+    replaceEditorRange(lineStart, e, newBlock, 0, newBlock.length);
+    return;
+  }
+
+  // Enter: preserve indent + auto-indent inside {} or []
+  if (ev.key === 'Enter') {
+    ev.preventDefault();
+    const lineStart = v.lastIndexOf('\n', s - 1) + 1;
+    const line = v.slice(lineStart, s);
+    const indent = (/^\s*/.exec(line) || [''])[0];
+    const prevCh = v[s - 1] || '', nextCh = v[e] || '';
+    if ((prevCh === '{' && nextCh === '}') || (prevCh === '[' && nextCh === ']')) {
+      const ins = '\n' + indent + '  \n' + indent;
+      replaceEditorRange(s, e, ins, 1 + indent.length + 2, 1 + indent.length + 2);
+    } else if (prevCh === '{' || prevCh === '[') {
+      replaceEditorRange(s, e, '\n' + indent + '  ');
+    } else {
+      replaceEditorRange(s, e, '\n' + indent);
+    }
+    return;
+  }
+
+  // Backspace deletes empty bracket/quote pair together
+  if (ev.key === 'Backspace' && s === e && s > 0) {
+    const prevCh = v[s - 1], nextCh = v[s];
+    if (PAIRS[prevCh] && PAIRS[prevCh] === nextCh) {
+      ev.preventDefault();
+      replaceEditorRange(s - 1, s + 1, '', 0, 0);
+      return;
+    }
+  }
+
+  // Skip over existing closing bracket/quote
+  if (CLOSERS.has(ev.key) && s === e && v[s] === ev.key) {
+    if (ev.key !== '"' || v[s - 1] !== '\\') {
+      ev.preventDefault();
+      edTa.setSelectionRange(s + 1, s + 1);
+      return;
+    }
+  }
+
+  // Auto-close opening bracket/quote (or wrap selection)
+  if (PAIRS[ev.key] && !mod && !ev.altKey) {
+    ev.preventDefault();
+    const close = PAIRS[ev.key];
+    if (s !== e) {
+      const sel = v.slice(s, e);
+      replaceEditorRange(s, e, ev.key + sel + close, 1, 1 + sel.length);
+    } else {
+      replaceEditorRange(s, e, ev.key + close, 1, 1);
+      if (ev.key === '"') setTimeout(updateAutocomplete, 0);
+    }
+    return;
+  }
+});
+
+async function saveDashboard() {
+  const file = document.getElementById('dashSelect').value;
+  const content = document.getElementById('jsonEditor').value;
+  try { JSON.parse(content); } catch (e) { showToast('JSON 语法错误: ' + e.message, true); return; }
+  const res = await fetchJson('/api/dashboard', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ file, content })
+  });
+  if (res.ok) {
+    await loadLayouts();
+    await pollState();
+    showToast('✓ 仪表盘已保存并热重载');
+  } else {
+    showToast('保存失败: ' + (res.msg || ''), true);
+  }
+}
+
+// ---------------- Live 480x854 Declarative Canvas Renderer ----------------
+function getVar(k) {
+  if (!stateData || !stateData.vars) return '';
+  if (k === 'conn_badge') return '● LIVE · ' + (stateData.vars.ip || 'LOCAL');
+  if (k === 'proc_title') {
+    const spec = previewOverrideSpec || layouts[currentPage - 1];
+    const pw = spec && (spec.widgets || []).find(w => w && w.type === 'proc_list');
+    const maxN = (pw && pw.max) ? pw.max : 10;
+    return uiT('procTitle')(maxN);
+  }
+  if (k === 'proc_accent') return C.cyan;
+  const v = stateData.vars[k];
+  return (v === undefined || v === null) ? '' : String(v);
+}
+
+function getNum(k) {
+  if (!stateData || !stateData.nums) return 0;
+  return Number(stateData.nums[k] || 0);
+}
+
+function evalTpl(tpl) {
+  return String(tpl || '').replace(/\{([a-zA-Z0-9_]+)\}/g, (_, k) => getVar(k));
+}
+
+function resolveColor(spec, fallback) {
+  if (!spec) return fallback;
+  if (spec.startsWith('ref:')) return getVar(spec.slice(4)) || fallback;
+  if (spec.startsWith('auto:')) {
+    const key = spec.slice(5);
+    const val = getNum(key);
+    if (key.includes('temp')) return val >= 80 ? C.red : (val >= 65 ? C.orange : C.green);
+    return val >= 85 ? C.red : (val >= 60 ? C.amber : C.cyan);
+  }
+  return spec;
+}
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+function drawCard(x, y, w, h, r, fill, border) {
+  roundRect(x, y, w, h, r);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (border && border !== fill) {
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+function drawText(txt, x, y, sz, col, align, bold, mono) {
+  ctx.fillStyle = col;
+  ctx.font = (bold ? '700 ' : '400 ') + sz + 'px ' + (mono ? 'ui-monospace,Consolas,monospace' : 'sans-serif');
+  ctx.textAlign = align || 'left';
+  ctx.fillText(txt, x, y);
+}
+
+function drawSparkline(x, y, w, h, arr, fg, bg, alpha, arr2, fg2) {
+  drawCard(x, y, w, h, 8, bg || '#0A0F1A', '#1A253B');
+  if (!arr || arr.length < 2) return;
+  const n = arr.length, sx = (w - 6) / (n - 1);
+  ctx.beginPath();
+  ctx.moveTo(x + 3, y + h - 3);
+  arr.forEach((v, i) => {
+    const px = x + 3 + i * sx, py = y + h - 3 - (h - 6) * (Math.max(0, Math.min(100, v)) / 100);
+    ctx.lineTo(px, py);
+  });
+  ctx.lineTo(x + 3 + (n - 1) * sx, y + h - 3);
+  ctx.closePath();
+  ctx.save();
+  ctx.globalAlpha = (alpha || 55) / 255;
+  ctx.fillStyle = fg;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.beginPath();
+  arr.forEach((v, i) => {
+    const px = x + 3 + i * sx, py = y + h - 3 - (h - 6) * (Math.max(0, Math.min(100, v)) / 100);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  });
+  ctx.strokeStyle = fg;
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+
+  if (arr2 && arr2.length > 1) {
+    const sx2 = (w - 6) / (arr2.length - 1);
+    ctx.beginPath();
+    arr2.forEach((v, i) => {
+      const px = x + 3 + i * sx2, py = y + h - 3 - (h - 6) * (Math.max(0, Math.min(100, v)) / 100);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.strokeStyle = fg2 || C.orange;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  }
+}
+
+function drawPreview() {
+  ctx.fillStyle = C.bg;
+  ctx.fillRect(0, 0, VW, VH);
+  const spec = previewOverrideSpec || layouts[currentPage - 1];
+  if (!spec) return;
+  const keyLbl = (currentPage === 10) ? '0' : String(currentPage);
+  document.getElementById('previewTitle').textContent = previewOverrideSpec
+    ? previewOverrideTitle
+    : (uiT('keyPrefix') + ' [' + keyLbl + '] · ' + resolveI18n(spec.name));
+
+  ctx.fillStyle = spec.background || C.bg;
+  ctx.fillRect(0, 0, VW, VH);
+
+  const arrays = stateData || {};
+  (spec.widgets || []).forEach(w => {
+    const t = w.type;
+    if (t === 'card') {
+      drawCard(w.x, w.y, w.w, w.h, w.r || 14, resolveColor(w.fill, C.card), resolveColor(w.border, C.border));
+    } else if (t === 'rect') {
+      ctx.fillStyle = resolveColor(w.color, C.border);
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+    } else if (t === 'text') {
+      const str = evalTpl(resolveI18n(w.text));
+      const sz = w.size || 20, col = resolveColor(w.color, C.white);
+      if (w.max_w && w.max_lines >= 1) {
+        drawWrappedText(str, w.x, w.y, w.max_w, sz, w.line_h || sz * 1.25, w.max_lines, col, w.align || 'left', !!w.bold, !!w.mono);
+      } else {
+        drawText(str, w.x, w.y, sz, col, w.align || 'left', !!w.bold, !!w.mono);
+      }
+    } else if (t === 'bar') {
+      const val = Math.max(0, Math.min(100, getNum(w.value)));
+      roundRect(w.x, w.y, w.w, w.h, w.h / 2);
+      ctx.fillStyle = resolveColor(w.bg, C.track);
+      ctx.fill();
+      if (val > 1) {
+        roundRect(w.x, w.y, Math.max(w.h, w.w * val / 100), w.h, w.h / 2);
+        ctx.fillStyle = resolveColor(w.fg, C.cyan);
+        ctx.fill();
+      }
+    } else if (t === 'ring') {
+      const val = Math.max(0, Math.min(100, getNum(w.value)));
+      const r = w.r || 60, st = w.stroke || 16;
+      ctx.lineWidth = st; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(w.cx, w.cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = resolveColor(w.bg, C.track); ctx.stroke();
+      ctx.beginPath(); ctx.arc(w.cx, w.cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * val / 100);
+      ctx.strokeStyle = resolveColor(w.fg, C.cyan); ctx.stroke();
+      ctx.lineCap = 'butt';
+    } else if (t === 'sparkline') {
+      drawSparkline(w.x, w.y, w.w, w.h, arrays[w.history || 'cpu_hist'],
+        resolveColor(w.fg, C.cyan), resolveColor(w.bg, '#0A0F1A'), w.alpha || 55,
+        w.history2 ? arrays[w.history2] : null, resolveColor(w.fg2, C.orange));
+    } else if (t === 'core_bars') {
+      const cores = arrays[w.source || 'cpu_cores'] || [];
+      if (cores.length) {
+        const gap = 4, bw = (w.w - gap * (cores.length - 1)) / cores.length;
+        cores.forEach((v, i) => {
+          const bx = w.x + i * (bw + gap);
+          ctx.fillStyle = '#141B2B'; ctx.fillRect(bx, w.y, bw, w.h);
+          const bh = Math.max(3, w.h * Math.min(100, v) / 100);
+          ctx.fillStyle = v >= 85 ? C.red : (v >= 60 ? C.amber : C.cyan);
+          ctx.fillRect(bx, w.y + w.h - bh, bw, bh);
+        });
+      }
+    } else if (t === 'disk_list') {
+      const disks = (stateData && stateData.disks) || [];
+      disks.slice(0, w.max || 3).forEach((d, i) => {
+        const ry = w.y + i * 33;
+        drawText(d.drive, w.x, ry + 13, 13, C.white, 'left', true, true);
+        drawText(d.used + '/' + d.total + 'G', w.x + w.w, ry + 13, 12, C.muted, 'right', false, true);
+        roundRect(w.x, ry + 18, w.w, 8, 4); ctx.fillStyle = C.track; ctx.fill();
+        roundRect(w.x, ry + 18, Math.max(8, w.w * d.pct / 100), 8, 4);
+        ctx.fillStyle = d.pct >= 85 ? C.red : C.green; ctx.fill();
+      });
+    } else if (t === 'proc_list') {
+      const procs = (stateData && stateData.top_cpu) || [];
+      const maxN = Math.min(w.max || 10, procs.length);
+      const barOn = showProcBarPreview && (w.show_bar !== false);
+      const step = (w.row_h && w.row_h > 18) ? Number(w.row_h)
+        : ((w.max && w.max <= 6) ? (barOn ? 62 : 56) : (barOn ? 69 : 62));
+      const textOffY = Math.min(26, step * 0.62);
+      const barOffY = Math.min(38, step - 16);
+      const divOffY = Math.min(40, step - 4);
+      const pctRightX = w.x + w.w - 96;
+      const memRightX = w.x + w.w;
+      for (let i = 0; i < maxN; i++) {
+        const p = procs[i], ry = w.y + i * step;
+        const cpu = Number(p.cpu || 0), mb = Number(p.mem_mb || 0);
+        const accent = C.cyan;
+        drawText(String(i + 1).padStart(2, ' '), w.x, ry + textOffY, 19, i < 3 ? accent : C.muted, 'left', true, true);
+        drawWrappedText(p.name || '', w.x + 36, ry + textOffY, w.w - 220, 19, 22, 1, C.white, 'left', false, false);
+        drawText(cpu.toFixed(1) + '%', pctRightX, ry + textOffY, 18, accent, 'right', true, true);
+        drawText(mb + 'M', memRightX, ry + textOffY, 18, C.muted, 'right', false, true);
+        if (barOn) {
+          const pct = Math.min(100, cpu * 2.0);
+          roundRect(w.x + 36, ry + barOffY, w.w - 36, 11, 5.5);
+          ctx.fillStyle = C.track; ctx.fill();
+          if (pct > 0.5) {
+            roundRect(w.x + 36, ry + barOffY, Math.max(11, (w.w - 36) * pct / 100), 11, 5.5);
+            ctx.fillStyle = i === 0 ? C.amber : accent; ctx.fill();
+          }
+        } else {
+          ctx.fillStyle = '#18243A';
+          ctx.fillRect(w.x, ry + divOffY, w.w, 1.5);
+        }
+      }
+    } else if (t === 'macro_grid') {
+      const cols = w.cols || 3, keys = w.keys || KEY_ORDER;
+      const rows = Math.ceil(keys.length / cols), gap = 8;
+      const cw = (w.w - gap * (cols - 1)) / cols, ch = (w.h - gap * (rows - 1)) / rows;
+      const mMap = (stateData && stateData.macros) || (configData && configData.keys) || {};
+      keys.forEach((k, i) => {
+        const r = Math.floor(i / cols), col = i % cols;
+        const bx = w.x + col * (cw + gap), by = w.y + r * (ch + gap);
+        const info = mMap[k] || { label: k, color: C.cyan };
+        drawCard(bx, by, cw, ch, 10, C.cardAlt, info.color || C.cyan);
+        drawText(k, bx + cw / 2, by + (w.compact ? 17 : ch * 0.42), w.compact ? 11 : 14, info.color || C.cyan, 'center', true, true);
+        drawText(info.label || k, bx + cw / 2, by + (w.compact ? 35 : ch * 0.72), w.compact ? 13 : 17, C.white, 'center', true, false);
+      });
+    } else if (t === 'spectrum') {
+      const eq = (stateData && stateData.eq) || new Array(20).fill(18);
+      const peaks = (stateData && stateData.eq_peaks) || [];
+      const n = Math.min(20, eq.length), gap = 4, bw = (w.w - gap * (n - 1)) / n;
+      for (let i = 0; i < n; i++) {
+        const bh = Math.max(4, w.h * Math.min(100, eq[i]) / 100);
+        ctx.fillStyle = eq[i] > 75 ? C.pink : (eq[i] > 45 ? C.amber : C.cyan);
+        ctx.fillRect(w.x + i * (bw + gap), w.y + w.h - bh, bw, bh);
+        if (peaks[i] > 3) {
+          const py = w.y + w.h - Math.min(100, peaks[i]) / 100 * (w.h - 4) - 4;
+          ctx.fillStyle = C.white;
+          ctx.fillRect(w.x + i * (bw + gap), py, bw, 4);
+        }
+      }
+    } else if (t === 'weather_icon') {
+      const r = w.r || 48;
+      ctx.beginPath(); ctx.arc(w.cx, w.cy, r * 0.55, 0, Math.PI * 2);
+      ctx.fillStyle = C.amber; ctx.fill();
+    } else if (t === 'forecast_row') {
+      const fc = (stateData && stateData.forecast) || [];
+      const maxN = Math.min(w.max || 3, fc.length);
+      if (maxN > 0) {
+        const gap = 8, cw = (w.w - gap * (maxN - 1)) / maxN;
+        for (let i = 0; i < maxN; i++) {
+          const fx = w.x + i * (cw + gap), f = fc[i];
+          drawCard(fx, w.y, cw, w.h, 12, C.cardAlt, C.border);
+          drawText(f.day || '', fx + cw / 2, w.y + 28, 16, C.cyan, 'center', true, false);
+          drawText(f.desc || '', fx + cw / 2, w.y + 56, 14, C.muted, 'center', false, false);
+          drawText((f.lo || '') + '~' + (f.hi || ''), fx + cw / 2, w.y + w.h - 16, 15, C.white, 'center', true, true);
+        }
+      }
+    } else if (t === 'album_art') {
+      const sz = w.size || 180;
+      if (artImg) ctx.drawImage(artImg, w.x, w.y, sz, sz);
+      else drawCard(w.x, w.y, sz, sz, 12, C.cardAlt, C.purple);
+    } else if (t === 'timer_card') {
+      drawCard(w.x, w.y, w.w, w.h, 16, C.cardAlt, C.cyan);
+      drawText('25:00', w.x + w.w / 2, w.y + w.h * 0.56, 56, C.cyan, 'center', true, true);
+      drawText('POMODORO / TIMER', w.x + w.w / 2, w.y + w.h * 0.80, 14, C.muted, 'center', true, true);
+    } else if (t === 'app_icon') {
+      const ik = getVar(w.source || 'astur_icon').toLowerCase();
+      drawAppIconBox(w.x, w.y, w.size || 56, ik);
+    } else if (t === 'astur_map') {
+      drawAsturMap(w.x, w.y, w.w, w.h, (stateData && stateData.astur) || {});
+    } else if (t === 'arcade_demo') {
+      drawCard(w.x, w.y, w.w, w.h, 14, '#080e1c', C.cyan);
+      drawText('ARCADE LIVE ON DEVICE', w.x + w.w / 2, w.y + w.h / 2, 20, C.cyan, 'center', true, true);
+    } else if (t === 'remote_canvas') {
+      drawRemoteCanvas(w.x, w.y, w.w, w.h, w.app || 'py_breakout', w.fps || 30);
+    }
+  });
+  syncRemoteCanvasStream(spec);
+  drawBottomNavBar();
+}
+
+let remoteCanvasApp = null;
+let remoteCanvasFps = 30;
+let remoteCanvasCmds = null;
+let remoteCanvasAbort = null;
+
+function syncRemoteCanvasStream(spec) {
+  const rw = spec && (spec.widgets || []).find(w => w && w.type === 'remote_canvas' && w.app);
+  const wantApp = rw ? rw.app : null;
+  const wantFps = rw ? (rw.fps || 30) : 30;
+  if (wantApp === remoteCanvasApp && wantFps === remoteCanvasFps) return;
+  if (remoteCanvasAbort) { try { remoteCanvasAbort.abort(); } catch (e) {} remoteCanvasAbort = null; }
+  remoteCanvasApp = wantApp;
+  remoteCanvasFps = wantFps;
+  remoteCanvasCmds = null;
+  if (!wantApp) return;
+
+  const ctrl = new AbortController();
+  remoteCanvasAbort = ctrl;
+  (async () => {
+    try {
+      const resp = await fetch('/api/canvas_stream?app=' + encodeURIComponent(wantApp) + '&fps=' + wantFps, { signal: ctrl.signal });
+      if (!resp.ok || !resp.body) return;
+      const reader = resp.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      while (remoteCanvasApp === wantApp && !ctrl.signal.aborted) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (line.startsWith('[')) {
+            try {
+              remoteCanvasCmds = JSON.parse(line);
+              drawPreview();
+            } catch (e) {}
+          }
+        }
+      }
+    } catch (e) {}
+  })();
+}
+
+function drawRemoteCanvas(x, y, w, h, app, fps) {
+  drawCard(x, y, w, h, 14, '#070B14', C.border);
+  if (!remoteCanvasCmds || remoteCanvasApp !== app) {
+    drawText('PYTHON 实时画布连接中...', x + w / 2, y + h / 2 - 10, 20, C.cyan, 'center', true, false);
+    drawText('STREAM: ' + app + ' @ ' + fps + 'FPS', x + w / 2, y + h / 2 + 22, 14, C.muted, 'center', false, true);
+    return;
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.translate(x, y);
+  for (const cmd of remoteCanvasCmds) {
+    if (!Array.isArray(cmd) || cmd.length < 2) continue;
+    const op = cmd[0];
+    if (op === 'bg') {
+      ctx.fillStyle = cmd[1] || C.bg;
+      ctx.fillRect(0, 0, w, h);
+    } else if (op === 'g' && cmd.length >= 7) {
+      const gx = cmd[1], gy = cmd[2], gw = cmd[3], gh = cmd[4], step = Math.max(8, cmd[5] || 24);
+      ctx.strokeStyle = cmd[6] || '#101A2E';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let xx = gx; xx <= gx + gw; xx += step) { ctx.moveTo(xx, gy); ctx.lineTo(xx, gy + gh); }
+      for (let yy = gy; yy <= gy + gh; yy += step) { ctx.moveTo(gx, yy); ctx.lineTo(gx + gw, yy); }
+      ctx.stroke();
+    } else if (op === 'r' && cmd.length >= 6) {
+      ctx.fillStyle = cmd[5] || C.cyan;
+      ctx.fillRect(cmd[1], cmd[2], cmd[3], cmd[4]);
+    } else if (op === 'rr' && cmd.length >= 7) {
+      const stroke = cmd.length >= 8 ? cmd[7] : '';
+      drawCard(cmd[1], cmd[2], cmd[3], cmd[4], cmd[5] || 6, cmd[6] || C.card, stroke || (cmd[6] || C.card));
+    } else if (op === 'c' && cmd.length >= 5) {
+      ctx.beginPath();
+      ctx.arc(cmd[1], cmd[2], cmd[3], 0, Math.PI * 2);
+      ctx.fillStyle = cmd[4] || C.cyan;
+      ctx.fill();
+    } else if (op === 'l' && cmd.length >= 7) {
+      ctx.strokeStyle = cmd[6] || C.cyan;
+      ctx.lineWidth = cmd[5] || 2;
+      ctx.beginPath();
+      ctx.moveTo(cmd[1], cmd[2]);
+      ctx.lineTo(cmd[3], cmd[4]);
+      ctx.stroke();
+    } else if (op === 't' && cmd.length >= 7) {
+      const al = cmd[5] === 'C' ? 'center' : (cmd[5] === 'R' ? 'right' : 'left');
+      drawText(cmd[6], cmd[1], cmd[2], cmd[3] || 18, cmd[4] || C.white, al, true, true);
+    }
+  }
+  ctx.restore();
+}
+
+function drawBottomNavBar() {
+  ctx.fillStyle = '#0A0F1A';
+  ctx.fillRect(0, 810, VW, VH - 810);
+  ctx.fillStyle = C.border;
+  ctx.fillRect(0, 810, VW, 2);
+
+  const count = (layouts && layouts.length > 0) ? Math.min(10, layouts.length) : 10;
+  const gap = 4;
+  const totalW = 456;
+  const pillW = (totalW - gap * (count - 1)) / count;
+  const startX = 12;
+  for (let i = 1; i <= count; i++) {
+    const px = startX + (i - 1) * (pillW + gap);
+    const active = (!previewOverrideSpec && i === currentPage);
+    drawCard(px, 817, pillW, 30, 7, active ? C.cyan : C.card, active ? C.cyan : C.border);
+    const label = (i === 10) ? '0' : String(i);
+    drawText(label, px + pillW / 2, 839, 17, active ? C.bg : C.muted, 'center', true, true);
+  }
+}
+
+function drawWrappedText(txt, x, y, maxW, sz, lineH, maxLines, col, align, bold, mono) {
+  ctx.fillStyle = col;
+  ctx.font = (bold ? '700 ' : '400 ') + sz + 'px ' + (mono ? 'ui-monospace,Consolas,monospace' : 'sans-serif');
+  ctx.textAlign = align || 'left';
+  let rest = String(txt || '');
+  for (let ln = 0; ln < maxLines && rest.length > 0; ln++) {
+    let take = rest.length;
+    while (take > 1 && ctx.measureText(rest.slice(0, take)).width > maxW) take--;
+    let part = rest.slice(0, take);
+    if (ln === maxLines - 1 && take < rest.length && part.length > 1) part = part.slice(0, -1) + '…';
+    ctx.fillText(part, x, y + ln * lineH);
+    rest = rest.slice(take);
+  }
+}
+
+function drawAppIconBox(x, y, sz, iconKey) {
+  drawCard(x, y, sz, sz, 12, C.cardAlt, C.border);
+  const img = getAppIcon(iconKey);
+  if (img) {
+    const pad = sz * 0.12;
+    ctx.drawImage(img, x + pad, y + pad, sz - pad * 2, sz - pad * 2);
+  } else {
+    const ch = (iconKey && iconKey.length) ? iconKey[0].toUpperCase() : 'W';
+    drawText(ch, x + sz / 2, y + sz * 0.68, sz * 0.48, C.cyan, 'center', true, true);
+  }
+}
+
+function drawAsturMap(x, y, w, h, ast) {
+  // 1. Workspace Pills Bar (top 52px)
+  drawCard(x, y, w, 52, 12, C.card, C.border);
+  const wss = ast.workspaces || [];
+  if (wss.length > 0) {
+    const gap = 6, pw = Math.min(52, (w - 20 - gap * (wss.length - 1)) / wss.length);
+    let px = x + 10;
+    wss.forEach(ws => {
+      let fc, bc, tc;
+      if (ws.active) { fc = C.cyan; bc = C.cyan; tc = C.bg; }
+      else if (ws.occupied) { fc = '#1C2E4A'; bc = '#4A78B8'; tc = C.white; }
+      else { fc = '#121724'; bc = '#283248'; tc = C.muted; }
+      drawCard(px, y + 8, pw, 36, 9, fc, bc);
+      const lbl = (ws.label || '') + (ws.count > 0 && !ws.active ? '·' + ws.count : '');
+      drawText(lbl, px + pw / 2, y + 32, 16, tc, 'center', true, true);
+      px += pw + gap;
+    });
+  } else {
+    drawText(ast.connected ? 'NO WORKSPACES' : 'ASTUR 未连接 (仅显示当前活动窗口)',
+      x + w / 2, y + 32, 16, C.muted, 'center', false, false);
+  }
+
+  // 2. Live Desktop Minimap Bezel
+  const my = y + 60, mh = h - 60;
+  drawCard(x, my, w, mh, 16, '#090D16', '#2B3C5E');
+  const ix = x + 10, iy = my + 10, iw = w - 20, ih = mh - 20;
+  const wins = ast.windows || [];
+  if (wins.length === 0) {
+    drawText('EMPTY WORKSPACE', ix + iw / 2, iy + ih / 2 + 8, 22, C.muted, 'center', true, true);
+    return;
+  }
+  wins.forEach(wi => {
+    const rx = ix + (wi.x || 0) * iw + 3;
+    const ry = iy + (wi.y || 0) * ih + 3;
+    let rw = Math.max(28, (wi.w || 0.2) * iw - 6);
+    let rh = Math.max(28, (wi.h || 0.2) * ih - 6);
+    if (rx + rw > ix + iw) rw = Math.max(20, ix + iw - rx);
+    if (ry + rh > iy + ih) rh = Math.max(20, iy + ih - ry);
+
+    let fc, bc, tc;
+    if (wi.floating) {
+      fc = wi.focused ? '#3D260C' : '#2B1C0B'; bc = C.orange; tc = wi.focused ? C.white : C.orange;
+    } else if (wi.focused) {
+      fc = '#14355C'; bc = C.cyan; tc = C.white;
+    } else {
+      fc = '#151C2D'; bc = '#3E5072'; tc = '#A5B7D6';
+    }
+    drawCard(rx, ry, rw, rh, 10, fc, bc);
+
+    const iconKey = wi.icon || wi.icon_key || '';
+    const img = getAppIcon(iconKey);
+    const canIcon = (img && rw >= 40 && rh >= 40);
+    const canLbl = (rw >= 46 && rh >= 26);
+    const appName = wi.app || '';
+    if (canIcon && canLbl && rh >= 74) {
+      const isz = Math.min(48, Math.min(rw * 0.45, rh * 0.45));
+      const icx = rx + (rw - isz) / 2, icy = ry + (rh - isz - 22) / 2;
+      ctx.drawImage(img, icx, icy, isz, isz);
+      drawWrappedText(appName, rx + rw / 2, icy + isz + 20, rw - 10, 15, 18, 1, tc, 'center', !!wi.focused, true);
+    } else if (canIcon) {
+      const isz = Math.min(44, Math.min(rw - 10, rh - 10));
+      ctx.drawImage(img, rx + (rw - isz) / 2, ry + (rh - isz) / 2, isz, isz);
+    } else if (canLbl) {
+      drawWrappedText(appName, rx + rw / 2, ry + rh / 2 + 6, rw - 10, 15, 18, 1, tc, 'center', !!wi.focused, true);
+    }
+  });
+}
+
+// Click bottom nav bar (1..0) to switch pages, or macro_grid to test-fire macros directly!
+canvas.addEventListener('click', ev => {
+  const rect = canvas.getBoundingClientRect();
+  const vx = (ev.clientX - rect.left) * (VW / rect.width);
+  const vy = (ev.clientY - rect.top) * (VH / rect.height);
+  if (vy >= 810) {
+    const count = (layouts && layouts.length > 0) ? Math.min(10, layouts.length) : 10;
+    const idx = Math.max(1, Math.min(count, Math.floor((vx - 12) / (456 / count)) + 1));
+    previewOverrideSpec = null;
+    currentPage = idx;
+    renderPagePills();
+    drawPreview();
+    return;
+  }
+  const spec = previewOverrideSpec || layouts[currentPage - 1];
+  if (!spec) return;
+  for (const w of (spec.widgets || [])) {
+    if (w.type === 'macro_grid' && vx >= w.x && vx <= w.x + w.w && vy >= w.y && vy <= w.y + w.h) {
+      const cols = w.cols || 3, keys = w.keys || KEY_ORDER;
+      const rows = Math.ceil(keys.length / cols);
+      const cIdx = Math.min(cols - 1, Math.floor((vx - w.x) / (w.w / cols)));
+      const rIdx = Math.min(rows - 1, Math.floor((vy - w.y) / (w.h / rows)));
+      const k = keys[rIdx * cols + cIdx];
+      if (k) testMacro(k);
+      return;
+    }
+  }
+});
+
+(async function init() {
+  await loadLayouts();
+  await loadConfig();
+  await loadDashboardFileList();
+  await loadCanvasAppList();
+  applyUiLang();
+  await pollState();
+  setInterval(pollState, 1200);
+})();
+
+// ---------------- AI Python Remote Canvas Studio ----------------
+let canvasAppsList = [];
+let editingCanvasAppId = null;
+
+function newCanvasAppDraft() {
+  editingCanvasAppId = null;
+  document.getElementById('aiCanvasAppId').value = '';
+  document.getElementById('aiCanvasDashName').value = '';
+  document.getElementById('aiCanvasBadge').textContent = '已新建空白草稿，请填写新应用ID并粘贴代码';
+  document.getElementById('aiCanvasBadge').style.color = 'var(--cyan)';
+  setPyEditorContent('', true);
+  document.getElementById('aiCanvasAppId').focus();
+}
+
+function nextUniqueCanvasAppId(base) {
+  const existing = new Set(canvasAppsList.map(a => a.app));
+  const clean = (base || 'ai_demo').replace(/[^a-zA-Z0-9_]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase() || 'ai_demo';
+  if (!existing.has(clean)) return clean;
+  for (let n = 2; n < 999; n++) {
+    const cand = clean + '_' + n;
+    if (!existing.has(cand)) return cand;
+  }
+  return clean + '_' + Date.now();
+}
+
+function switchAiMode(mode) {
+  const isDash = (mode === 'dash');
+  document.getElementById('aiModeDash').style.display = isDash ? 'flex' : 'none';
+  document.getElementById('aiModeCanvas').style.display = isDash ? 'none' : 'flex';
+  document.getElementById('btnAiModeDash').className = isDash ? 'btn primary' : 'btn';
+  document.getElementById('btnAiModeCanvas').className = isDash ? 'btn' : 'btn primary';
+  if (!isDash) loadCanvasAppList();
+}
+
+function setCanvasAiIdea(appId, dashName, idea) {
+  editingCanvasAppId = null;
+  document.getElementById('aiCanvasPrompt').value = idea;
+  document.getElementById('aiCanvasAppId').value = nextUniqueCanvasAppId(appId);
+  document.getElementById('aiCanvasDashName').value = dashName;
+}
+
+function buildFullCanvasAiPrompt(userIdea) {
+  const idea = (userIdea || '').trim() || '编写一个炫酷的赛博朋克风格实时粒子动画或小游戏演示。';
+  return `你是一位精通 Python 实时动画与小游戏开发的专家。请为 KY-42C Desk 桌面副屏的「Python 长连接矢量绘图引擎 (remote_canvas)」编写一个完整的、可直接动态热加载运行的 Python 程序。
+
+【用户创意需求】
+${idea}
+
+【运行环境与严格接口规范】
+1. 画布尺寸固定为宽 W = 456.0、高 H = 720.0（坐标系左上角为 0,0，右下角为 456,720）。
+2. 必须只使用 Python 标准库（如 math, random, time, collections, colorsys），禁止依赖 pygame/numpy/PIL 等第三方库。
+3. 必须定义一个名为 CanvasApp 的类，包含：
+   - __init__(self): 初始化状态，记录 self.last_t = time.perf_counter()
+   - step_and_render(self) -> list: 每帧被调用约 30 次（30 FPS），按真实 dt = min(0.05, max(0.005, now - self.last_t)) 更新动画/物理/AI，返回一个由绘图指令组成的 Python list。
+   - handle_input(self, action: str): （可选但推荐）接收手机按键指令 action，取值为 "up" / "down" / "left" / "right" / "ok" / "reset"。即使无人操作时也应有精彩的 AI 自动演示。
+
+【全部可用的矢量绘图指令（每条指令是一个数组）】
+- ["bg", "#060A13"]                              // 清空画布背景色（建议放第 1 条）
+- ["g", x, y, w, h, step, "#0E1728"]             // 绘制赛博网格（单条指令画整片网格，极省带宽）
+- ["r", x, y, w, h, "#00E5FF"]                   // 实心矩形
+- ["rr", x, y, w, h, radius, "#fill", "#stroke"] // 圆角矩形（无边框时 "#stroke" 填 ""）
+- ["c", cx, cy, r, "#FFD60A"]                    // 实心圆
+- ["l", x1, y1, x2, y2, width, "#BF5AF2"]        // 线段
+- ["t", x, y, size, "#F4F7FF", "L|C|R", "文本"]   // 文字（align: "L"左/"C"中/"R"右，y 为基线）
+
+【性能与视觉要求】
+- 所有颜色必须是标准 6 位十六进制字符串（如 "#00E5FF", "#30D158", "#FFD60A", "#FF9F0A", "#FF375F", "#BF5AF2", "#F4F7FF"），不要使用 rgba() 或透明度后缀。
+- 每帧指令数量控制在 30 ~ 180 条以内，数值尽量 round(..., 1) 以保持 30 FPS 丝滑流畅。
+- 深色赛博霓虹高对比度配色，画面饱满、节奏流畅，顶部可放精简 HUD（分数/状态/标题）。
+
+【输出要求】
+请只输出完整可运行的 Python 代码，并包裹在 \`\`\`python 代码块中。`;
+}
+
+async function copyFullCanvasAiPrompt() {
+  editingCanvasAppId = null;
+  const full = buildFullCanvasAiPrompt(document.getElementById('aiCanvasPrompt').value);
+  const prev = document.getElementById('aiCanvasPromptPreview');
+  prev.value = full;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(full);
+    } else {
+      throw new Error('fallback');
+    }
+  } catch (e) {
+    prev.style.display = 'block';
+    prev.select();
+    document.execCommand('copy');
+  }
+  showToast('✓ 已复制完整 Python 绘图 Prompt！去发给任意 AI 吧');
+}
+
+function toggleCanvasPromptPreview() {
+  const prev = document.getElementById('aiCanvasPromptPreview');
+  if (prev.style.display === 'none') {
+    prev.value = buildFullCanvasAiPrompt(document.getElementById('aiCanvasPrompt').value);
+    prev.style.display = 'block';
+  } else {
+    prev.style.display = 'none';
+  }
+}
+
+function extractPythonCodeFromReply(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return '';
+  const pyBlock = /```(?:python|py)\s*([\s\S]*?)```/i.exec(text);
+  if (pyBlock) return pyBlock[1].trim();
+  const anyBlock = /```\s*([\s\S]*?)```/.exec(text);
+  if (anyBlock && /(?:class\s+\w+|def\s+step_and_render)/.test(anyBlock[1])) {
+    return anyBlock[1].trim();
+  }
+  return text;
+}
+
+async function loadCanvasAppList() {
+  try {
+    const res = await fetchJson('/api/canvas_apps');
+    if (!res.ok) return;
+    canvasAppsList = res.apps || [];
+    // Sync JSON autocomplete enum for app & canvas_stream
+    const enumItems = canvasAppsList.map(a => ({
+      k: a.app,
+      d: a.builtin ? ('内置 Python 实时演示 · ' + a.app) : ('动态插件 (' + a.file + ')')
+    }));
+    FIELD_ENUMS.app = enumItems;
+    FIELD_ENUMS.canvas_stream = enumItems;
+    renderCanvasAppList();
+  } catch (e) {}
+}
+
+function renderCanvasAppList() {
+  const box = document.getElementById('canvasAppList');
+  if (!box) return;
+  box.innerHTML = '';
+  canvasAppsList.forEach(a => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;align-items:center;gap:6px;background:#0a1222;border:1px solid #233352;border-radius:8px;padding:6px 10px;';
+    wrap.innerHTML =
+      '<span style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:' + (a.builtin ? 'var(--cyan)' : 'var(--green)') + ';font-weight:700;">' + escHtml(a.app) + '</span>' +
+      '<button class="btn sm primary" onclick="previewCanvasApp(\'' + escHtml(a.app) + '\')">▶ 预览</button>' +
+      (a.builtin ? '' : '<button class="btn sm" onclick="editCanvasAppCode(\'' + escHtml(a.app) + '\')">✎ 载入</button><button class="btn sm" style="color:var(--red);" onclick="deleteCanvasApp(\'' + escHtml(a.app) + '\')">✕</button>');
+    box.appendChild(wrap);
+  });
+}
+
+function previewCanvasApp(appName, title) {
+  // Force reconnect stream even if reloading the same app name with new code!
+  if (remoteCanvasAbort) { try { remoteCanvasAbort.abort(); } catch (e) {} remoteCanvasAbort = null; }
+  remoteCanvasApp = null;
+  remoteCanvasCmds = null;
+  previewOverrideSpec = {
+    name: title || ('PY ' + appName),
+    background: '#060910',
+    canvas_stream: appName,
+    widgets: [
+      { type: 'card', x: 12, y: 10, w: 456, h: 54, r: 12, fill: '#0E1627', border: '#233352' },
+      { type: 'text', x: 26, y: 44, size: 21, color: '#00E5FF', bold: true, text: title || ('PY ' + appName) },
+      { type: 'text', x: 454, y: 43, size: 15, color: '#30D158', align: 'right', mono: true, text: 'LIVE 30FPS' },
+      { type: 'remote_canvas', x: 12, y: 74, w: 456, h: 720, app: appName, fps: 30 }
+    ]
+  };
+  previewOverrideTitle = '实时推流 · ' + appName;
+  renderPagePills();
+  drawPreview();
+}
+
+async function editCanvasAppCode(appName) {
+  const res = await fetchJson('/api/canvas_apps?app=' + encodeURIComponent(appName));
+  if (res.ok) {
+    editingCanvasAppId = appName;
+    setPyEditorContent(res.code, true);
+    document.getElementById('aiCanvasAppId').value = appName;
+    document.getElementById('aiCanvasDashName').value = 'PY ' + appName;
+    showToast('✓ 已载入 ' + appName + ' 源码（直接修改保存将更新此应用）');
+  }
+}
+
+async function deleteCanvasApp(appName) {
+  if (!confirm('确定删除动态插件 ' + appName + ' 吗？')) return;
+  const res = await fetchJson('/api/canvas_apps/delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ app: appName })
+  });
+  if (res.ok) {
+    await loadCanvasAppList();
+    showToast('✓ 已删除 ' + appName);
+  } else {
+    showToast('删除失败: ' + (res.msg || ''), true);
+  }
+}
+
+async function loadAiCanvasPlugin() {
+  const raw = document.getElementById('aiCanvasReply').value;
+  const code = extractPythonCodeFromReply(raw);
+  const badge = document.getElementById('aiCanvasBadge');
+  if (!code) {
+    showToast('请先粘贴 AI 生成的 Python 代码', true);
+    return;
+  }
+  if (code !== raw.trim()) {
+    setPyEditorContent(code, false);
+  }
+  let appId = (document.getElementById('aiCanvasAppId').value || '').trim();
+  if (!appId) {
+    appId = nextUniqueCanvasAppId('ai_demo');
+    document.getElementById('aiCanvasAppId').value = appId;
+  } else {
+    const exists = canvasAppsList.some(a => a.app === appId);
+    if (exists && editingCanvasAppId !== appId) {
+      const altId = nextUniqueCanvasAppId(appId);
+      const overwrite = confirm(
+        '应用 ID「' + appId + '」已存在！\n\n' +
+        '· 点「确定」：覆盖更新原有程序 ' + appId + '.py\n' +
+        '· 点「取消」：自动另存为新程序「' + altId + '」（保留原程序）'
+      );
+      if (!overwrite) {
+        appId = altId;
+        document.getElementById('aiCanvasAppId').value = appId;
+        const dnInp = document.getElementById('aiCanvasDashName');
+        if (!dnInp.value.trim() || dnInp.value.trim() === 'PY ' + editingCanvasAppId) {
+          dnInp.value = 'PY ' + appId;
+        }
+      }
+    }
+  }
+  const dashName = (document.getElementById('aiCanvasDashName').value || '').trim() || ('PY ' + appId);
+  const autoDash = !!document.getElementById('aiCanvasAutoDash').checked;
+
+  badge.textContent = '正在编译并试运行首帧...';
+  badge.style.color = 'var(--amber)';
+
+  const res = await fetchJson('/api/canvas_apps', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      app: appId,
+      code,
+      fps: 30,
+      create_dashboard: autoDash,
+      dash_name: dashName
+    })
+  });
+  if (res.ok) {
+    editingCanvasAppId = res.app;
+    badge.textContent = '✓ 热加载成功 (' + res.frame_cmds + ' 条绘图指令/帧)' + (res.dash_file ? (' · 仪表盘 ' + res.dash_file) : '');
+    badge.style.color = 'var(--green)';
+    await loadCanvasAppList();
+    if (res.dash_file) {
+      await loadLayouts();
+      await loadDashboardFileList();
+    }
+    previewCanvasApp(res.app, dashName);
+    showToast('✓ Python 动画 ' + res.app + ' 已动态加载并开始实时推流！');
+  } else {
+    badge.textContent = '✗ 加载失败';
+    badge.style.color = 'var(--red)';
+    showToast(res.msg || '加载失败', true);
+    alert('Python 插件加载失败：\n\n' + (res.msg || '未知错误'));
+  }
+}
+
+// ---------------- Cyber Python Code Editor (Highlight, Smart Indent, Auto-Pair, Multi Undo/Redo) ----------------
+const pyTa = document.getElementById('aiCanvasReply');
+const pyHi = document.getElementById('pyCodeHighlight');
+const pyGutter = document.getElementById('pyCodeGutter');
+const pyStatus = document.getElementById('pyEditorStatus');
+const pyUndoStack = [{ v: '', s: 0, e: 0 }];
+const pyRedoStack = [];
+let pyLastUndoTs = 0;
+
+const PY_KEYWORDS = new Set([
+  'False','None','True','and','as','assert','async','await','break','class','continue',
+  'def','del','elif','else','except','finally','for','from','global','if','import',
+  'in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield'
+]);
+const PY_BUILTINS = new Set([
+  'self','cls','int','float','str','bool','list','dict','set','tuple','len','range',
+  'min','max','abs','round','sum','enumerate','zip','sorted','reversed','map','filter',
+  'any','all','isinstance','type','super','print','math','random','time','collections','colorsys'
+]);
+
+function highlightPython(code) {
+  const re = /(#[^\n]*|"""[\s\S]*?"""|'''[\s\S]*?'''|[rfbuRFBU]?"(?:\\.|[^"\\\n])*"|[rfbuRFBU]?'(?:\\.|[^'\\\n])*'|\b(?:def|class)\s+[A-Za-z_]\w*|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?\b)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(code)) !== null) {
+    if (m.index > last) out += escHtml(code.slice(last, m.index));
+    const tok = m[0];
+    if (tok[0] === '#') {
+      out += '<span class="pc">' + escHtml(tok) + '</span>';
+    } else if (tok[0] === '"' || tok[0] === "'" || (/^[rfbuRFBU]["']/.test(tok))) {
+      out += '<span class="ps">' + escHtml(tok) + '</span>';
+    } else if (/^(?:def|class)\s+/.test(tok)) {
+      const sp = tok.indexOf(' ');
+      out += '<span class="pk">' + escHtml(tok.slice(0, sp)) + '</span>' + escHtml(tok.slice(sp, sp + 1)) + '<span class="pf">' + escHtml(tok.slice(sp + 1)) + '</span>';
+    } else if (/^\d/.test(tok)) {
+      out += '<span class="pn">' + escHtml(tok) + '</span>';
+    } else if (PY_KEYWORDS.has(tok)) {
+      out += '<span class="pk">' + escHtml(tok) + '</span>';
+    } else if (PY_BUILTINS.has(tok)) {
+      out += '<span class="pb">' + escHtml(tok) + '</span>';
+    } else {
+      out += escHtml(tok);
+    }
+    last = re.lastIndex;
+  }
+  if (last < code.length) out += escHtml(code.slice(last));
+  return out + (code.endsWith('\n') ? ' ' : '');
+}
+
+function syncPyEditor() {
+  const val = pyTa.value;
+  pyHi.innerHTML = highlightPython(val);
+  const lines = val.split('\n').length;
+  let nums = '';
+  for (let i = 1; i <= lines; i++) nums += i + (i < lines ? '\n' : '');
+  pyGutter.textContent = nums;
+  pyHi.scrollTop = pyTa.scrollTop;
+  pyHi.scrollLeft = pyTa.scrollLeft;
+  pyGutter.scrollTop = pyTa.scrollTop;
+  const hasClass = /\bclass\s+CanvasApp\b|\bdef\s+step_and_render\b/.test(val);
+  pyStatus.textContent = (val.trim() ? (hasClass ? '✓ 检测到 CanvasApp/step_and_render · ' : '⚠ 未检测到 CanvasApp · ') : 'Python 编辑器就绪 · ') + lines + ' 行';
+  pyStatus.style.color = !val.trim() ? 'var(--muted)' : (hasClass ? 'var(--green)' : 'var(--amber)');
+}
+
+function pushPyUndo(force) {
+  const now = Date.now();
+  const snap = { v: pyTa.value, s: pyTa.selectionStart, e: pyTa.selectionEnd };
+  const top = pyUndoStack[pyUndoStack.length - 1];
+  if (top && top.v === snap.v) return;
+  if (!force && top && (now - pyLastUndoTs) < 450) {
+    pyUndoStack[pyUndoStack.length - 1] = snap;
+  } else {
+    pyUndoStack.push(snap);
+    if (pyUndoStack.length > MAX_UNDO) pyUndoStack.shift();
+  }
+  pyRedoStack.length = 0;
+  pyLastUndoTs = now;
+}
+
+function setPyEditorContent(text, resetHistory) {
+  pyTa.value = text;
+  if (resetHistory) {
+    pyUndoStack.length = 0;
+    pyRedoStack.length = 0;
+    pyUndoStack.push({ v: text, s: 0, e: 0 });
+  } else {
+    pushPyUndo(true);
+  }
+  syncPyEditor();
+}
+
+function pyEditorUndo() {
+  if (pyUndoStack.length <= 1) return;
+  pyRedoStack.push(pyUndoStack.pop());
+  const prev = pyUndoStack[pyUndoStack.length - 1];
+  pyTa.value = prev.v;
+  pyTa.setSelectionRange(prev.s, prev.e);
+  pyTa.focus();
+  syncPyEditor();
+}
+
+function pyEditorRedo() {
+  if (!pyRedoStack.length) return;
+  const next = pyRedoStack.pop();
+  pyUndoStack.push(next);
+  pyTa.value = next.v;
+  pyTa.setSelectionRange(next.s, next.e);
+  pyTa.focus();
+  syncPyEditor();
+}
+
+function replacePyRange(start, end, insert, selStart, selEnd) {
+  pushPyUndo(true);
+  const v = pyTa.value;
+  pyTa.value = v.slice(0, start) + insert + v.slice(end);
+  const s = start + (selStart !== undefined ? selStart : insert.length);
+  const e = start + (selEnd !== undefined ? selEnd : s - start);
+  pyTa.setSelectionRange(s, e);
+  pushPyUndo(true);
+  syncPyEditor();
+}
+
+function togglePyEditorHeight() {
+  const wrap = document.getElementById('pyEditorWrap');
+  const btn = document.getElementById('btnPyTall');
+  const tall = wrap.classList.toggle('tall');
+  btn.textContent = tall ? '⤡ 还原高度' : '⤢ 加高编辑区';
+}
+
+pyTa.addEventListener('scroll', () => {
+  pyHi.scrollTop = pyTa.scrollTop;
+  pyHi.scrollLeft = pyTa.scrollLeft;
+  pyGutter.scrollTop = pyTa.scrollTop;
+});
+
+pyTa.addEventListener('input', () => {
+  pushPyUndo(false);
+  syncPyEditor();
+});
+
+const PY_PAIRS = { '{': '}', '[': ']', '(': ')', '"': '"', "'": "'" };
+const PY_CLOSERS = new Set(['}', ']', ')', '"', "'"]);
+
+pyTa.addEventListener('keydown', ev => {
+  const mod = ev.ctrlKey || ev.metaKey;
+  if (mod && ev.key.toLowerCase() === 'z' && !ev.shiftKey) { ev.preventDefault(); pyEditorUndo(); return; }
+  if ((mod && ev.key.toLowerCase() === 'y') || (mod && ev.shiftKey && ev.key.toLowerCase() === 'z')) { ev.preventDefault(); pyEditorRedo(); return; }
+  if (mod && ev.key.toLowerCase() === 's') { ev.preventDefault(); loadAiCanvasPlugin(); return; }
+
+  const s = pyTa.selectionStart, e = pyTa.selectionEnd, v = pyTa.value;
+  if (ev.key === 'Tab') {
+    ev.preventDefault();
+    if (s === e && !ev.shiftKey) { replacePyRange(s, e, '    '); return; }
+    const lineStart = v.lastIndexOf('\n', s - 1) + 1;
+    const lines = v.slice(lineStart, e).split('\n');
+    const newBlock = ev.shiftKey
+      ? lines.map(l => l.startsWith('    ') ? l.slice(4) : l.replace(/^[ \t]{1,4}/, '')).join('\n')
+      : lines.map(l => '    ' + l).join('\n');
+    replacePyRange(lineStart, e, newBlock, 0, newBlock.length);
+    return;
+  }
+  if (ev.key === 'Enter') {
+    ev.preventDefault();
+    const lineStart = v.lastIndexOf('\n', s - 1) + 1;
+    const line = v.slice(lineStart, s);
+    const indent = (/^\s*/.exec(line) || [''])[0];
+    const trimmed = line.trimEnd();
+    if (trimmed.endsWith(':')) {
+      replacePyRange(s, e, '\n' + indent + '    ');
+    } else {
+      replacePyRange(s, e, '\n' + indent);
+    }
+    return;
+  }
+  if (ev.key === 'Backspace' && s === e && s > 0) {
+    const prevCh = v[s - 1], nextCh = v[s];
+    if (PY_PAIRS[prevCh] && PY_PAIRS[prevCh] === nextCh) {
+      ev.preventDefault(); replacePyRange(s - 1, s + 1, '', 0, 0); return;
+    }
+  }
+  if (PY_CLOSERS.has(ev.key) && s === e && v[s] === ev.key) {
+    if ((ev.key !== '"' && ev.key !== "'") || v[s - 1] !== '\\') {
+      ev.preventDefault(); pyTa.setSelectionRange(s + 1, s + 1); return;
+    }
+  }
+  if (PY_PAIRS[ev.key] && !mod && !ev.altKey) {
+    ev.preventDefault();
+    const close = PY_PAIRS[ev.key];
+    if (s !== e) {
+      const sel = v.slice(s, e);
+      replacePyRange(s, e, ev.key + sel + close, 1, 1 + sel.length);
+    } else {
+      replacePyRange(s, e, ev.key + close, 1, 1);
+    }
+    return;
+  }
+});
+syncPyEditor();
+</script>
+</body>
+</html>

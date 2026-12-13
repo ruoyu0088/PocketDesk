@@ -1,0 +1,174 @@
+{
+  "name": {
+    "zh": "番茄专注屏",
+    "ja": "ポモドーロ集中",
+    "en": "Pomodoro Zen"
+  },
+  "background": "#060910",
+  "eq_stream": true,
+  "widgets": [
+    {
+      "type": "card",
+      "x": 14,
+      "y": 14,
+      "w": 452,
+      "h": 74,
+      "r": 16,
+      "fill": "#0E1626",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 30,
+      "y": 52,
+      "size": 30,
+      "color": "#FFFFFF",
+      "bold": true,
+      "mono": true,
+      "text": "{time_hms}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "text",
+      "x": 30,
+      "y": 76,
+      "size": 14,
+      "color": "#8B9BB8",
+      "text": "{date_str} {wday_cn}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "text",
+      "x": 450,
+      "y": 54,
+      "size": 24,
+      "color": "#FFD60A",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{w_temp}",
+      "refresh_ms": 30000
+    },
+    {
+      "type": "text",
+      "x": 450,
+      "y": 76,
+      "size": 14,
+      "color": "#00E5FF",
+      "align": "right",
+      "text": "{w_desc}",
+      "refresh_ms": 30000
+    },
+    {
+      "type": "timer_card",
+      "x": 14,
+      "y": 106,
+      "w": 452,
+      "h": 376,
+      "refresh_ms": 1000
+    },
+    {
+      "type": "card",
+      "x": 14,
+      "y": 500,
+      "w": 452,
+      "h": 182,
+      "r": 18,
+      "fill": "#0F1524",
+      "border": "#BF5AF2"
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 530,
+      "size": 14,
+      "color": "#BF5AF2",
+      "bold": true,
+      "mono": true,
+      "text": "NOW PLAYING"
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 564,
+      "size": 22,
+      "color": "#FFFFFF",
+      "bold": true,
+      "max_w": 424,
+      "max_lines": 1,
+      "text": "{media_title}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 594,
+      "size": 16,
+      "color": "#8B9BB8",
+      "max_w": 424,
+      "max_lines": 1,
+      "text": "{media_artist}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 632,
+      "size": 18,
+      "color": "#00E5FF",
+      "bold": true,
+      "max_w": 424,
+      "max_lines": 1,
+      "text": "{media_lyric}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "bar",
+      "x": 28,
+      "y": 656,
+      "w": 424,
+      "h": 10,
+      "value": "media_pct",
+      "fg": "#BF5AF2",
+      "bg": "#1D273D",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "card",
+      "x": 14,
+      "y": 698,
+      "w": 452,
+      "h": 98,
+      "r": 14,
+      "fill": "#0E1626",
+      "border": "#1F2E4A"
+    },
+    {
+      "type": "text",
+      "x": 240,
+      "y": 736,
+      "size": 16,
+      "color": "#30D158",
+      "align": "center",
+      "bold": true,
+      "text": {
+        "zh": "专注操作：[OK] 开始/暂停   [↑/↓] 调分钟",
+        "ja": "操作：[OK] 開始/一時停止   [↑/↓] 分調整",
+        "en": "Controls: [OK] Start/Pause   [↑/↓] Min"
+      }
+    },
+    {
+      "type": "text",
+      "x": 240,
+      "y": 770,
+      "size": 15,
+      "color": "#8B9BB8",
+      "align": "center",
+      "text": {
+        "zh": "长按 [OK] 清零切换正计时  ·  [*] 播放/暂停",
+        "ja": "[OK]長押し リセット/計測  ·  [*] 再生/停止",
+        "en": "Hold [OK] Reset/Stopwatch  ·  [*] Play/Pause"
+      }
+    }
+  ]
+}

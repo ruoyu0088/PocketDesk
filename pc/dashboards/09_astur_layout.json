@@ -1,0 +1,214 @@
+{
+  "name": {
+    "zh": "桌面窗口小地图",
+    "ja": "ワークスペースマップ",
+    "en": "Workspace Map"
+  },
+  "background": "#060910",
+  "astur_track": true,
+  "widgets": [
+    {
+      "type": "card",
+      "x": 12,
+      "y": 10,
+      "w": 456,
+      "h": 54,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 26,
+      "y": 45,
+      "size": 22,
+      "color": "#00E5FF",
+      "bold": true,
+      "mono": true,
+      "text": "ASTUR WM"
+    },
+    {
+      "type": "card",
+      "x": 176,
+      "y": 21,
+      "w": 122,
+      "h": 32,
+      "r": 8,
+      "fill": "#221738",
+      "border": "#BF5AF2"
+    },
+    {
+      "type": "text",
+      "x": 237,
+      "y": 43,
+      "size": 16,
+      "color": "#D4B8FF",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "{astur_layout}",
+      "refresh_ms": 200
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 45,
+      "size": 22,
+      "color": "#F4F7FF",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{time_hms}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "astur_map",
+      "x": 12,
+      "y": 74,
+      "w": 456,
+      "h": 410,
+      "refresh_ms": 200
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 494,
+      "w": 456,
+      "h": 172,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#00E5FF"
+    },
+    {
+      "type": "app_icon",
+      "x": 28,
+      "y": 510,
+      "size": 56,
+      "source": "astur_icon",
+      "refresh_ms": 200
+    },
+    {
+      "type": "text",
+      "x": 98,
+      "y": 546,
+      "size": 24,
+      "color": "#00E5FF",
+      "bold": true,
+      "max_w": 265,
+      "max_lines": 1,
+      "text": "{astur_app}",
+      "refresh_ms": 200
+    },
+    {
+      "type": "text",
+      "x": 450,
+      "y": 544,
+      "size": 18,
+      "color": "#FFD60A",
+      "align": "right",
+      "bold": true,
+      "text": "{astur_wins}",
+      "refresh_ms": 200
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 598,
+      "size": 19,
+      "color": "#E2E8F5",
+      "max_w": 422,
+      "max_lines": 3,
+      "line_h": 26,
+      "text": "{astur_title}",
+      "refresh_ms": 200
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 674,
+      "w": 456,
+      "h": 128,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 706,
+      "size": 16,
+      "color": "#8B9BB8",
+      "bold": true,
+      "mono": true,
+      "text": "SYSTEM TELEMETRY"
+    },
+    {
+      "type": "text",
+      "x": 450,
+      "y": 706,
+      "size": 16,
+      "color": "#8B9BB8",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{host} · UP {uptime}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 750,
+      "size": 22,
+      "color": "auto:cpu_pct",
+      "bold": true,
+      "mono": true,
+      "text": "CPU {cpu_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 176,
+      "y": 750,
+      "size": 22,
+      "color": "auto:gpu_pct",
+      "bold": true,
+      "mono": true,
+      "text": "GPU {gpu_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 324,
+      "y": 750,
+      "size": 22,
+      "color": "auto:ram_pct",
+      "bold": true,
+      "mono": true,
+      "text": "RAM {ram_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 786,
+      "size": 17,
+      "color": "#00E5FF",
+      "bold": true,
+      "mono": true,
+      "text": "↓ {net_dn}",
+      "refresh_ms": 500
+    },
+    {
+      "type": "text",
+      "x": 450,
+      "y": 786,
+      "size": 17,
+      "color": "#FF9F0A",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "↑ {net_up}",
+      "refresh_ms": 500
+    }
+  ]
+}

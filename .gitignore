@@ -1,0 +1,22 @@
+# Build outputs & binaries
+android/build/
+*.apk
+*.dex
+*.class
+*.keystore
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+
+# Local personal config & dynamic user plugins
+pc/macros.json
+pc/canvas_apps/*.py
+!pc/canvas_apps/.gitkeep
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log

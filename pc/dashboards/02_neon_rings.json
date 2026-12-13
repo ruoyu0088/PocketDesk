@@ -1,0 +1,337 @@
+{
+  "name": {
+    "zh": "霓虹环形仪表",
+    "ja": "ネオンリング",
+    "en": "Neon Rings Pro"
+  },
+  "background": "#060910",
+  "widgets": [
+    {
+      "type": "card",
+      "x": 12,
+      "y": 10,
+      "w": 456,
+      "h": 58,
+      "r": 14,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 47,
+      "size": 24,
+      "color": "#00E5FF",
+      "bold": true,
+      "mono": true,
+      "text": "NEON PULSE"
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 47,
+      "size": 26,
+      "color": "#F4F7FF",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "{time_hms}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 78,
+      "w": 222,
+      "h": 240,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "ring",
+      "cx": 123,
+      "cy": 182,
+      "r": 70,
+      "stroke": 18,
+      "value": "cpu_pct",
+      "fg": "auto:cpu_pct",
+      "bg": "#1D273D",
+      "refresh_ms": 600
+    },
+    {
+      "type": "text",
+      "x": 123,
+      "y": 196,
+      "size": 34,
+      "color": "#F4F7FF",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "{cpu_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 123,
+      "y": 280,
+      "size": 22,
+      "color": "auto:cpu_pct",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "CPU"
+    },
+    {
+      "type": "text",
+      "x": 123,
+      "y": 304,
+      "size": 15,
+      "color": "#8B9BB8",
+      "align": "center",
+      "text": "{cpu_ghz_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "card",
+      "x": 246,
+      "y": 78,
+      "w": 222,
+      "h": 240,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "ring",
+      "cx": 357,
+      "cy": 182,
+      "r": 70,
+      "stroke": 18,
+      "value": "gpu_pct",
+      "fg": "auto:gpu_pct",
+      "bg": "#1D273D",
+      "refresh_ms": 600
+    },
+    {
+      "type": "text",
+      "x": 357,
+      "y": 196,
+      "size": 34,
+      "color": "#F4F7FF",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "{gpu_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 357,
+      "y": 280,
+      "size": 22,
+      "color": "auto:gpu_pct",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "GPU"
+    },
+    {
+      "type": "text",
+      "x": 357,
+      "y": 304,
+      "size": 15,
+      "color": "#8B9BB8",
+      "align": "center",
+      "text": "{gpu_temp_s} · {vram_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 328,
+      "w": 222,
+      "h": 240,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "ring",
+      "cx": 123,
+      "cy": 432,
+      "r": 70,
+      "stroke": 18,
+      "value": "ram_pct",
+      "fg": "auto:ram_pct",
+      "bg": "#1D273D",
+      "refresh_ms": 600
+    },
+    {
+      "type": "text",
+      "x": 123,
+      "y": 446,
+      "size": 34,
+      "color": "#F4F7FF",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "{ram_pct_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "text",
+      "x": 123,
+      "y": 530,
+      "size": 22,
+      "color": "auto:ram_pct",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "RAM"
+    },
+    {
+      "type": "text",
+      "x": 123,
+      "y": 554,
+      "size": 15,
+      "color": "#8B9BB8",
+      "align": "center",
+      "text": "{ram_gb_s}",
+      "refresh_ms": 800
+    },
+    {
+      "type": "card",
+      "x": 246,
+      "y": 328,
+      "w": 222,
+      "h": 240,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "ring",
+      "cx": 357,
+      "cy": 432,
+      "r": 70,
+      "stroke": 18,
+      "value": "disk0_pct",
+      "fg": "auto:disk0_pct",
+      "bg": "#1D273D",
+      "refresh_ms": 10000
+    },
+    {
+      "type": "text",
+      "x": 357,
+      "y": 446,
+      "size": 34,
+      "color": "#F4F7FF",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "{disk0_pct_s}",
+      "refresh_ms": 10000
+    },
+    {
+      "type": "text",
+      "x": 357,
+      "y": 530,
+      "size": 22,
+      "color": "auto:disk0_pct",
+      "align": "center",
+      "bold": true,
+      "mono": true,
+      "text": "DISK"
+    },
+    {
+      "type": "text",
+      "x": 357,
+      "y": 554,
+      "size": 15,
+      "color": "#8B9BB8",
+      "align": "center",
+      "text": "{disk0_sub}",
+      "refresh_ms": 10000
+    },
+    {
+      "type": "card",
+      "x": 12,
+      "y": 578,
+      "w": 456,
+      "h": 224,
+      "r": 16,
+      "fill": "#101624",
+      "border": "#233352"
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 616,
+      "size": 24,
+      "color": "#00E5FF",
+      "bold": true,
+      "mono": true,
+      "text": "↓ {net_dn}",
+      "refresh_ms": 500
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 616,
+      "size": 24,
+      "color": "#FF9F0A",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "↑ {net_up}",
+      "refresh_ms": 500
+    },
+    {
+      "type": "sparkline",
+      "x": 26,
+      "y": 632,
+      "w": 428,
+      "h": 108,
+      "history": "net_dn_hist",
+      "fg": "#00E5FF",
+      "history2": "net_up_hist",
+      "fg2": "#FF9F0A",
+      "bg": "#0A0F1A",
+      "alpha": 45,
+      "refresh_ms": 400
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 768,
+      "size": 17,
+      "color": "#8B9BB8",
+      "text": "{host} · {date_str} {wday_cn}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "text",
+      "x": 452,
+      "y": 768,
+      "size": 17,
+      "color": "#30D158",
+      "align": "right",
+      "bold": true,
+      "mono": true,
+      "text": "UP {uptime}",
+      "refresh_ms": 1000
+    },
+    {
+      "type": "text",
+      "x": 28,
+      "y": 792,
+      "size": 15,
+      "color": "#BF5AF2",
+      "bold": true,
+      "mono": true,
+      "text": "{gpu_name} · FPS: {fps_str}",
+      "refresh_ms": 500
+    }
+  ]
+}

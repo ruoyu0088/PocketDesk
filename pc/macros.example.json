@@ -1,0 +1,27 @@
+{
+  "port": 5789,
+  "city": "",
+  "slots": [
+    "01_cyber_grid.json",
+    "02_neon_rings.json",
+    "03_wave_studio.json",
+    "04_weather_clock.json",
+    "05_process_rank.json",
+    "06_media_lyrics.json",
+    "07_gaming_hud.json",
+    "08_macro_deck.json",
+    "16_py_breakout.json",
+    "17_py_snake.json"
+  ],
+  "keys": {
+    "F1": { "label": "Browser", "type": "url", "target": "https://github.com", "color": "#00E5FF" },
+    "F2": { "label": "Terminal", "type": "app", "target": "wt.exe", "color": "#30D158" },
+    "F3": { "label": "Play/Pause", "type": "media", "target": "play_pause", "color": "#BF5AF2" },
+    "F4": { "label": "Next Track", "type": "media", "target": "next", "color": "#FFD60A" },
+    "CALL": { "label": "Calculator", "type": "app", "target": "calc.exe", "color": "#FF9F0A" },
+    "STAR": { "label": "Prev Track", "type": "media", "target": "prev", "color": "#00E5FF" },
+    "POUND": { "label": "Mute", "type": "media", "target": "mute", "color": "#FF453A" },
+    "VOL_UP": { "label": "Vol +", "type": "media", "target": "vol_up", "color": "#30D158" },
+    "VOL_DOWN": { "label": "Vol -", "type": "media", "target": "vol_down", "color": "#FF9F0A" }
+  }
+}

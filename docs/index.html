@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PocketDesk — Cyber Desktop Sub-Display & Macro Deck</title>
+<style>
+:root {
+  --bg: #050811;
+  --panel: #0b1120;
+  --card: #10192d;
+  --border: #1e2f4f;
+  --cyan: #00E5FF;
+  --green: #30D158;
+  --amber: #FFD60A;
+  --orange: #FF9F0A;
+  --red: #FF453A;
+  --purple: #BF5AF2;
+  --pink: #FF375F;
+  --text: #EBF1FF;
+  --muted: #8B9BB8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: radial-gradient(circle at 20% 0%, #0d1a33 0%, var(--bg) 52%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+  line-height: 1.6;
+}
+a { color: var(--cyan); text-decoration: none; }
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(12px);
+  background: rgba(5, 8, 17, 0.84);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--cyan);
+  letter-spacing: 1.5px;
+}
+.logo-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 12px var(--green);
+}
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lang-group {
+  display: inline-flex;
+  background: #09101f;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.lang-btn {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lang-btn.active {
+  background: var(--cyan);
+  color: #050811;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.btn.primary { background: #0a2538; border-color: var(--cyan); color: var(--cyan); }
+.btn.success { background: #0c2618; border-color: var(--green); color: var(--green); }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+
+.container {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 36px 22px 64px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 40px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .hero { grid-template-columns: 1fr; justify-items: center; }
+}
+.phone-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 376px;
+}
+.phone-bezel {
+  background: #0a0f1a;
+  border: 2px solid #273c61;
+  border-radius: 26px;
+  padding: 12px;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.72), 0 0 36px rgba(0, 229, 255, 0.12);
+}
+#demoCanvas {
+  width: 344px;
+  height: 612px;
+  display: block;
+  border-radius: 15px;
+  background: #060910;
+  cursor: pointer;
+}
+.sim-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.hero-info h1 {
+  font-size: 38px;
+  line-height: 1.2;
+  margin-bottom: 14px;
+  background: linear-gradient(90deg, #F4F7FF 0%, #00E5FF 60%, #30D158 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-sub {
+  font-size: 16px;
+  color: var(--muted);
+  margin-bottom: 20px;
+  max-width: 660px;
+}
+.cta-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.demo-picker {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+.demo-picker h3 {
+  font-size: 14px;
+  color: var(--cyan);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 7px;
+}
+.dash-chip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.14s;
+}
+.dash-chip:hover { border-color: var(--cyan); color: var(--cyan); }
+.dash-chip.active {
+  background: rgba(0, 229, 255, 0.16);
+  border-color: var(--cyan);
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.section-title {
+  margin-top: 56px;
+  margin-bottom: 18px;
+  font-size: 23px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::before {
+  content: "";
+  width: 5px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--cyan);
+}
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px;
+}
+.feat-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.feat-card h4 {
+  font-size: 15.5px;
+  color: var(--cyan);
+  margin-bottom: 8px;
+}
+.feat-card p {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.step-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.step-num {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 6px;
+}
+.step-card pre {
+  margin-top: 10px;
+  background: #060a13;
+  border: 1px solid #18253d;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  color: #7DD3FC;
+  overflow-x: auto;
+}
+footer {
+  margin-top: 64px;
+  padding: 24px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #0c1729;
+  border: 1px solid var(--green);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 100;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><span class="logo-dot"></span>POCKETDESK</div>
+  <div class="nav-right">
+    <div class="lang-group">
+      <button class="lang-btn" id="lb-zh" onclick="setLang('zh')">中文</button>
+      <button class="lang-btn" id="lb-ja" onclick="setLang('ja')">日本語</button>
+      <button class="lang-btn" id="lb-en" onclick="setLang('en')">EN</button>
+    </div>
+    <a class="btn primary" href="https://github.com/ruoyu0088/PocketDesk" target="_blank">★ GitHub</a>
+    <a class="btn success" href="https://github.com/ruoyu0088/PocketDesk/releases" target="_blank" id="navDl">⬇ Download APK</a>
+  </div>
+</nav>
+
+<div class="container">
+  <section class="hero">
+    <div class="phone-wrap">
+      <div class="phone-bezel">
+        <canvas id="demoCanvas" width="480" height="854"></canvas>
+      </div>
+      <div class="sim-bar">
+        <button class="btn sm" id="btnAutoCycle" onclick="toggleCycle()">▶ Auto Cycle</button>
+        <button class="btn sm" id="btnProcBar" onclick="toggleProcBar()">📊 Proc Bars</button>
+        <button class="btn sm" id="btnProcSort" onclick="toggleProcSort()">⇅ CPU / RAM</button>
+      </div>
+    </div>
+
+    <div class="hero-info">
+      <h1 id="heroTitle"></h1>
+      <p class="hero-sub" id="heroSub"></p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/ruoyu0088/PocketDesk" target="_blank" id="ctaGit"></a>
+        <a class="btn success" href="https://github.com/ruoyu0088/PocketDesk/releases" target="_blank" id="ctaApk"></a>
+      </div>
+
+      <div class="demo-picker">
+        <h3>
+          <span id="pickerTitle"></span>
+          <span style="font-size:12px;color:var(--muted);" id="pickerHint"></span>
+        </h3>
+        <div class="dash-grid" id="dashGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="section-title" id="secFeat"></h2>
+  <section class="feat-grid" id="featGrid"></section>
+
+  <h2 class="section-title" id="secStart"></h2>
+  <section class="steps-grid" id="stepsGrid"></section>
+</div>
+
+<footer id="footText"></footer>
+<div id="toast" class="toast"></div>
+
+<script src="dashboards_bundle.js"></script>
+<script>
+const VW = 480, VH = 854;
+const C = {
+  bg: '#060910', card: '#101624', cardAlt: '#131B2E', border: '#233352',
+  track: '#1D273D', white: '#F4F7FF', muted: '#8B9BB8', cyan: '#00E5FF',
+  green: '#30D158', amber: '#FFD60A', orange: '#FF9F0A', red: '#FF453A',
+  purple: '#BF5AF2', pink: '#FF375F'
+};
+const KEY_ORDER = ['F1', 'F2', 'F3', 'F4', 'CALL', 'STAR', 'POUND', 'VOL_UP', 'VOL_DOWN'];
+
+const I18N = {
+  zh: {
+    navDl: '⬇ 下载 APK',
+    heroTitle: '把闲置手机变成可编程赛博桌面副屏',
+    heroSub: '支持任意 Android 8–16 智能手机与日系实体按键翻盖机（如 Kyocera KY-42C），配合轻量 Windows / Linux 服务端，提供 17 套声明式 JSON 实时仪表盘、快捷宏面板、30FPS Python 长连接绘图引擎与 AI 创作工坊。无需安装，直接在左侧实时体验！',
+    ctaGit: '★ 查看 GitHub 源码',
+    ctaApk: '⬇ 下载通用 Android APK (~62KB)',
+    pickerTitle: '⚡ 实时互动演示 · 点击切换全部 17 套内置仪表盘',
+    pickerHint: '支持点击屏幕底部 1–0 栏 / 宏按钮',
+    secFeat: '核心特性',
+    secStart: '三步快速上手',
+    cycleOn: '⏸ 自动轮播: 开', cycleOff: '▶ 自动轮播: 关',
+    barOn: '📊 百分比条: 开', barOff: '📊 百分比条: 关',
+    sortCpu: '⇅ 排序: CPU', sortRam: '⇅ 排序: 内存',
+    procTitle: (n, ram) => ram ? ('TOP ' + n + ' 内存进程') : ('TOP ' + n + ' CPU 进程'),
+    macroToast: k => '模拟触发 PC 宏按钮：' + k,
+    foot: 'PocketDesk · MIT License · 支持中文 / 日本語 / English 实时切换',
+    feats: [
+      ['🎨 声明式 JSON 布局热重载', '无需重新编译 APK！在内置 Web Studio（支持语法高亮、按 type 智能自动补全、200步撤销）里改完 JSON，手机屏幕毫秒级热更新。'],
+      ['⏱ 组件级独立刷新频率 (refresh_ms)', '每个组件独立设置刷新间隔：波形 400ms 丝滑滚动，进程排行 2500ms 稳健易读，天气 30s 超低功耗。'],
+      ['🎮 30FPS Python 长连接矢量推流', '游戏与动画逻辑全在 Python 端演算，通过长连接流推送精简矢量指令（仅 0.7–3 KB/帧），手机端纯 Canvas 流畅渲染。'],
+      ['🤖 内置 AI 创作工坊 (JSON & Python)', '输入创意一键复制完整规范 Prompt 给任意大语言模型，粘贴回复即可自动提取 JSON 仪表盘或热加载全新 Python 实时动画。'],
+      ['📱 触屏智能机 + 实体键翻盖机双适配', '原生仅 ~62 KB 极速 APK，零臃肿依赖；同时支持 USB (ADB) 与局域网 Wi-Fi 自动发现，兼容 Windows 与 Linux 电脑。'],
+      ['🌐 中 / 日 / 英 三语实时切换', '手机端、Web Studio 与全部内置仪表盘均支持中文、日本語、English 一键无缝切换，无需重启应用。']
+    ],
+    steps: [
+      ['STEP 01 · 手机端安装', '在任意 Android 8–16 手机或翻盖机上安装仅 62 KB 的 PocketDesk.apk。', 'adb install -r PocketDesk.apk'],
+      ['STEP 02 · 启动电脑端服务', '在 Windows 或 Linux 上安装 psutil / Pillow 并运行服务端。', 'pip install -r pc/requirements.txt\npython pc/desk_server.py'],
+      ['STEP 03 · 打开 Web Studio', '浏览器访问本地工作台，自由分配 1–0 按键、编辑 JSON 或用 AI 创作动画。', 'http://127.0.0.1:5789/']
+    ]
+  },
+  ja: {
+    navDl: '⬇ APK ダウンロード',
+    heroTitle: '余ったスマホをプログラマブルなサイバー副画面に',
+    heroSub: 'Android 8–16 スマホおよび物理キー搭載ガラホ（Kyocera KY-42C 等）に対応。軽量な Windows / Linux サーバーと連携し、17種の宣言的 JSON ダッシュボード、マクロデッキ、30FPS Python ライブ描画ストリーム、AI スタジオを搭載。左の画面で今すぐ操作できます！',
+    ctaGit: '★ GitHub リポジトリ',
+    ctaApk: '⬇ 汎用 Android APK (~62KB)',
+    pickerTitle: '⚡ ライブ体験 · 全 17 種類のダッシュボードを即時切替',
+    pickerHint: '画面下の 1–0 バー / マクロもクリック可能',
+    secFeat: '主な特徴',
+    secStart: '3 ステップで開始',
+    cycleOn: '⏸ 自動切替: オン', cycleOff: '▶ 自動切替: オフ',
+    barOn: '📊 進捗バー: 表示', barOff: '📊 進捗バー: 非表示',
+    sortCpu: '⇅ 並び: CPU', sortRam: '⇅ 並び: メモリ',
+    procTitle: (n, ram) => ram ? ('TOP ' + n + ' メモリ') : ('TOP ' + n + ' CPU'),
+    macroToast: k => 'PC マクロをテスト実行: ' + k,
+    foot: 'PocketDesk · MIT License · 中文 / 日本語 / English リアルタイム切替対応',
+    feats: [
+      ['🎨 宣言的 JSON レイアウト即時反映', 'APK の再ビルド不要！構文ハイライト・型別自動補完付き Web Studio で JSON を編集するだけでスマホ画面が即座に更新されます。'],
+      ['⏱ ウィジェット別リフレッシュ設定', '波形は 400ms で滑らかに、プロセス一覧は 2500ms で見やすく、天気は 30s で省電力に個別制御できます。'],
+      ['🎮 30FPS Python ライブ描画ストリーム', 'ゲームやアニメの演算はすべて Python 側で実行し、軽量なベクター描画命令のみを常時接続でスマホへ 30FPS 配信します。'],
+      ['🤖 AI スタジオ (JSON & Python)', 'アイデアを入力して仕様付きプロンプトをワンクリックコピー。AI の返答を貼り付けるだけでダッシュボードや Python アニメをホットロード。'],
+      ['📱 タッチスマホ & ガラホ両対応', 'わずか 62 KB の超軽量ネイティブ APK。USB (ADB) / LAN Wi-Fi 自動検出、Windows & Linux 両対応。'],
+      ['🌐 中・日・英 3言語リアルタイム切替', 'Android アプリ、Web Studio、内蔵ダッシュボードすべてが再起動なしで 3言語を即時切り替え可能です。']
+    ],
+    steps: [
+      ['STEP 01 · アプリをインストール', 'Android 8–16 スマホまたはガラホに PocketDesk.apk をインストールします。', 'adb install -r PocketDesk.apk'],
+      ['STEP 02 · PC サーバーを起動', 'Windows / Linux で依存関係を入れて Python サーバーを起動します。', 'pip install -r pc/requirements.txt\npython pc/desk_server.py'],
+      ['STEP 03 · Web Studio を開く', 'ブラウザからキー割当、JSON 編集、AI 創作スタジオを利用できます。', 'http://127.0.0.1:5789/']
+    ]
+  },
+  en: {
+    navDl: '⬇ Download APK',
+    heroTitle: 'Turn Any Spare Phone into a Cyber Desktop Sub-Display',
+    heroSub: 'Built for Android 8–16 smartphones and physical-keypad flip phones (like Kyocera KY-42C). Paired with a lightweight Windows/Linux Python server, PocketDesk delivers 17 declarative JSON dashboards, a PC Macro Deck, 30FPS Python live vector streaming, and an AI Studio. Try it live on the left!',
+    ctaGit: '★ View on GitHub',
+    ctaApk: '⬇ Download Universal APK (~62KB)',
+    pickerTitle: '⚡ Interactive Live Demo · Click Any of the 17 Built-in Dashboards',
+    pickerHint: 'Click 1–0 bar or macro tiles inside the phone',
+    secFeat: 'Key Highlights',
+    secStart: 'Quick Start in 3 Steps',
+    cycleOn: '⏸ Auto Cycle: ON', cycleOff: '▶ Auto Cycle: OFF',
+    barOn: '📊 Proc Bars: ON', barOff: '📊 Proc Bars: OFF',
+    sortCpu: '⇅ Sort: CPU', sortRam: '⇅ Sort: RAM',
+    procTitle: (n, ram) => ram ? ('TOP ' + n + ' RAM PROCS') : ('TOP ' + n + ' CPU PROCS'),
+    macroToast: k => 'Simulated PC Macro Trigger: ' + k,
+    foot: 'PocketDesk · MIT License · Real-time ZH / JA / EN Localization',
+    feats: [
+      ['🎨 Declarative JSON Hot-Reload', 'Zero APK rebuilds. Edit dashboards in the built-in Web Studio (with syntax highlight, type-aware autocomplete & 200-step undo) and watch your phone update live.'],
+      ['⏱ Per-Widget Refresh Rates (refresh_ms)', 'Run sparklines at 400ms, keep process lists steady at 2500ms, and poll weather every 30s — smooth where it counts, battery-friendly everywhere.'],
+      ['🎮 30FPS Python Live Vector Canvas', 'Run games & animations in Python and stream ultra-compact vector draw commands (0.7–3 KB/frame) over persistent HTTP to Android Canvas.'],
+      ['🤖 Built-in AI Studio (JSON & Python)', 'Copy a spec-complete prompt for any LLM, paste the reply, and hot-load brand-new dashboards or live 30FPS Python animations with one click.'],
+      ['📱 Touchscreens + Physical Flip Phones', 'Ultra-light ~62 KB native Android APK with zero bloat. Supports USB (ADB) & Wi-Fi auto-discovery on both Windows and Linux.'],
+      ['🌐 Live ZH / JA / EN Language Switching', 'Switch Chinese, Japanese, and English on the fly across the Android app, Web Studio, and all 17 built-in dashboards without restarting.']
+    ],
+    steps: [
+      ['STEP 01 · Install Android App', 'Install the ~62 KB universal PocketDesk.apk on any Android 8–16 phone or flip phone.', 'adb install -r PocketDesk.apk'],
+      ['STEP 02 · Start PC Server', 'Install psutil & Pillow on Windows or Linux and start the lightweight server.', 'pip install -r pc/requirements.txt\npython pc/desk_server.py'],
+      ['STEP 03 · Open Web Studio', 'Assign 1–0 key slots, edit JSON live, or hot-load AI Python animations.', 'http://127.0.0.1:5789/']
+    ]
+  }
+};
+
+let lang = localStorage.getItem('pocketdesk_demo_lang') || ((navigator.language || '').startsWith('ja') ? 'ja' : ((navigator.language || '').startsWith('zh') ? 'zh' : 'en'));
+const dashboards = window.POCKETDESK_DASHBOARDS || [];
+let curIdx = 0;
+let autoCycle = false;
+let cycleTimer = null;
+let showProcBar = true;
+let procRamMode = false;
+
+function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+function resolveI18n(v) {
+  if (v && typeof v === 'object') return String(v[lang] || v.en || v.zh || Object.values(v)[0] || '');
+  return v === undefined || v === null ? '' : String(v);
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('pocketdesk_demo_lang', l);
+  ['zh', 'ja', 'en'].forEach(k => document.getElementById('lb-' + k).classList.toggle('active', k === l));
+  document.getElementById('navDl').textContent = t('navDl');
+  document.getElementById('heroTitle').textContent = t('heroTitle');
+  document.getElementById('heroSub').textContent = t('heroSub');
+  document.getElementById('ctaGit').textContent = t('ctaGit');
+  document.getElementById('ctaApk').textContent = t('ctaApk');
+  document.getElementById('pickerTitle').textContent = t('pickerTitle');
+  document.getElementById('pickerHint').textContent = t('pickerHint');
+  document.getElementById('secFeat').textContent = t('secFeat');
+  document.getElementById('secStart').textContent = t('secStart');
+  document.getElementById('footText').textContent = t('foot');
+  syncSimButtons();
+  renderDashChips();
+  document.getElementById('featGrid').innerHTML = t('feats').map(f =>
+    `<div class="feat-card"><h4>${f[0]}</h4><p>${f[1]}</p></div>`
+  ).join('');
+  document.getElementById('stepsGrid').innerHTML = t('steps').map(s =>
+    `<div class="step-card"><div class="step-num">${s[0]}</div><p style="font-size:13.5px;color:var(--muted);">${s[1]}</p><pre>${s[2]}</pre></div>`
+  ).join('');
+}
+
+function syncSimButtons() {
+  document.getElementById('btnAutoCycle').textContent = autoCycle ? t('cycleOn') : t('cycleOff');
+  document.getElementById('btnProcBar').textContent = showProcBar ? t('barOn') : t('barOff');
+  document.getElementById('btnProcSort').textContent = procRamMode ? t('sortRam') : t('sortCpu');
+}
+function toggleCycle() {
+  autoCycle = !autoCycle;
+  clearInterval(cycleTimer);
+  if (autoCycle) cycleTimer = setInterval(() => selectDash((curIdx + 1) % dashboards.length), 5000);
+  syncSimButtons();
+}
+function toggleProcBar() { showProcBar = !showProcBar; syncSimButtons(); }
+function toggleProcSort() { procRamMode = !procRamMode; syncSimButtons(); }
+
+function renderDashChips() {
+  const box = document.getElementById('dashGrid');
+  box.innerHTML = '';
+  dashboards.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.className = 'dash-chip' + (i === curIdx ? ' active' : '');
+    b.textContent = String(i + 1).padStart(2, '0') + '. ' + resolveI18n(d.name);
+    b.onclick = () => selectDash(i);
+    box.appendChild(b);
+  });
+}
+function selectDash(i) { curIdx = i; renderDashChips(); }
+
+// ---------------- Live Mock Telemetry Engine ----------------
+const sim = {
+  cpuHist: Array.from({length: 48}, (_, i) => 28 + 18 * Math.sin(i * 0.25)),
+  gpuHist: Array.from({length: 48}, (_, i) => 42 + 22 * Math.cos(i * 0.19)),
+  ramHist: Array.from({length: 48}, () => 56),
+  dnHist: Array.from({length: 48}, (_, i) => 18 + 25 * Math.abs(Math.sin(i * 0.35))),
+  upHist: Array.from({length: 48}, (_, i) => 8 + 10 * Math.abs(Math.cos(i * 0.28))),
+  cores: Array.from({length: 16}, () => 25),
+  eq: new Array(20).fill(20),
+  eqPeaks: new Array(20).fill(25),
+  procs: [
+    { name: 'chrome', cpu: 14.2, mem_pct: 18.4, mem_mb: 5890 },
+    { name: 'Code', cpu: 9.8, mem_pct: 11.2, mem_mb: 3584 },
+    { name: 'python', cpu: 7.4, mem_pct: 4.1, mem_mb: 1312 },
+    { name: 'obs64', cpu: 6.1, mem_pct: 3.8, mem_mb: 1216 },
+    { name: 'Spotify', cpu: 3.5, mem_pct: 2.9, mem_mb: 928 },
+    { name: 'Discord', cpu: 2.8, mem_pct: 2.4, mem_mb: 768 },
+    { name: 'WindowsTerminal', cpu: 1.9, mem_pct: 1.5, mem_mb: 480 },
+    { name: 'explorer', cpu: 1.4, mem_pct: 1.2, mem_mb: 384 },
+    { name: 'dwm', cpu: 1.1, mem_pct: 0.9, mem_mb: 288 },
+    { name: 'node', cpu: 0.9, mem_pct: 1.8, mem_mb: 576 }
+  ],
+  disks: [
+    { label: 'C: NVMe', pct: 64.2, used: '642G', total: '1.0T' },
+    { label: 'D: Games', pct: 48.5, used: '970G', total: '2.0T' },
+    { label: 'E: Media', pct: 81.0, used: '1.6T', total: '2.0T' }
+  ],
+  macros: {
+    F1: { label: 'Browser', color: '#00E5FF' }, F2: { label: 'Terminal', color: '#30D158' },
+    F3: { label: 'Play/Pause', color: '#BF5AF2' }, F4: { label: 'Next', color: '#FFD60A' },
+    CALL: { label: 'Calc', color: '#FF9F0A' }, STAR: { label: 'Prev', color: '#00E5FF' },
+    POUND: { label: 'Mute', color: '#FF453A' }, VOL_UP: { label: 'Vol +', color: '#30D158' },
+    VOL_DOWN: { label: 'Vol -', color: '#FF9F0A' }
+  },
+  astur: {
+    connected: true, layout: 'BSP TILE',
+    workspaces: [{id:1,active:false},{id:2,active:true},{id:3,active:false},{id:4,active:false}],
+    windows: [
+      { app: 'VS Code', nx: 0.01, ny: 0.02, nw: 0.54, nh: 0.96, focused: true },
+      { app: 'Chrome', nx: 0.56, ny: 0.02, nw: 0.43, nh: 0.52, focused: false },
+      { app: 'Terminal', nx: 0.56, ny: 0.56, nw: 0.43, nh: 0.42, focused: false }
+    ]
+  },
+  state: {}
+};
+
+function updateTelemetry(tSec) {
+  const cpu = Math.max(8, Math.min(95, 36 + 22 * Math.sin(tSec * 0.9) + 10 * Math.cos(tSec * 2.1)));
+  const gpu = Math.max(10, Math.min(98, 54 + 26 * Math.sin(tSec * 0.65 + 1.2)));
+  const gtemp = Math.round(52 + gpu * 0.24);
+  const ram = Math.max(35, Math.min(88, 58 + 5 * Math.sin(tSec * 0.3)));
+  const dn = Math.max(0.4, 24.5 + 18 * Math.sin(tSec * 1.1) + 9 * Math.cos(tSec * 2.7));
+  const up = Math.max(0.2, 5.2 + 4 * Math.sin(tSec * 0.8 + 0.5));
+  sim.cpuHist.push(cpu); sim.cpuHist.shift();
+  sim.gpuHist.push(gpu); sim.gpuHist.shift();
+  sim.ramHist.push(ram); sim.ramHist.shift();
+  sim.dnHist.push(Math.min(100, dn * 1.8)); sim.dnHist.shift();
+  sim.upHist.push(Math.min(100, up * 4)); sim.upHist.shift();
+  for (let i = 0; i < 16; i++) sim.cores[i] = Math.max(5, Math.min(99, cpu + 26 * Math.sin(tSec * 1.6 + i * 0.7)));
+  sim.procs.forEach((p, i) => { p.cpu = Math.max(0.2, +(p.cpu + Math.sin(tSec + i) * 0.4).toFixed(1)); });
+
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const wCn = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][now.getDay()];
+  const wEn = ['SUN','MON','TUE','WED','THU','FRI','SAT'][now.getDay()];
+  sim.state = {
+    vars: {
+      host: 'POCKETDESK-DEMO', ip: '192.168.1.42', uptime: '14h 26m',
+      time_hm: pad(now.getHours()) + ':' + pad(now.getMinutes()),
+      time_s: pad(now.getSeconds()),
+      time_hms: pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()),
+      date_str: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()),
+      wday_cn: wCn, wday_en: wEn, bat_s: 'AC 100%',
+      cpu_pct_s: Math.round(cpu) + '%', cpu_ghz_s: '4.45 GHz', cpu_topo: '16T · Demo CPU', cpu_ncpu: '16',
+      ram_pct_s: Math.round(ram) + '%', ram_gb_s: (ram * 0.32).toFixed(1) + ' / 32 GB',
+      gpu_name: 'RTX 4060', gpu_pct_s: Math.round(gpu) + '%', gpu_temp_s: gtemp + '°C',
+      vram_s: '4.6 / 8.0 GB', vram_pct_s: '57%', gpu_clock: '2310 MHz', gpu_power_s: '68.4W',
+      fps_str: String(Math.round(118 + 24 * Math.sin(tSec * 1.3))),
+      disk0_pct_s: '64%', disk0_sub: '642G / 1.0T', disk_io_s: 'R 48M  W 19M', disk_r_mb: '48.2', disk_w_mb: '19.4',
+      net_dn: dn.toFixed(1) + ' MB/s', net_up: up.toFixed(1) + ' MB/s',
+      net_dn_s: dn.toFixed(1) + 'M', net_up_s: up.toFixed(1) + 'M', net_rx_mb: '18.4G', net_tx_mb: '4.2G',
+      w_city: 'Tokyo', w_temp: '22°', w_feels: '21', w_hum: '54%', w_wind: '12 km/h', w_uv: '4',
+      w_desc: 'Clear', w_hi: '25', w_lo: '16', w_icon: 'sun',
+      media_title: 'Cyberpunk Nocturne', media_artist: 'Synthwave Radio · Demo',
+      media_pos: '01:42', media_dur: '03:58', media_badge: '▶ PLAYING',
+      media_lyric: 'Neon lights reflect across the midnight rain', media_lyric_next: 'Pulse of the city glowing in 30 frames',
+      astur_layout: 'BSP TILE', astur_app: 'VS Code', astur_icon: 'code', astur_title: 'PocketDesk · desk_server.py', astur_wins: '3 Windows'
+    },
+    nums: { cpu_pct: cpu, gpu_pct: gpu, gpu_temp: gtemp, vram_pct: 57, ram_pct: ram, disk0_pct: 64.2, media_pct: (tSec * 2.5) % 100 },
+    forecast: [
+      { day: 'TUE', desc: 'Sunny', lo: '16°', hi: '25°' },
+      { day: 'WED', desc: 'Cloudy', lo: '15°', hi: '22°' },
+      { day: 'THU', desc: 'Clear', lo: '17°', hi: '26°' }
+    ]
+  };
+}
+updateTelemetry(0);
+setInterval(() => updateTelemetry(performance.now() / 1000), 450);
+
+// ---------------- 30FPS JS Vector Demo Engines (mirrors Python canvas_games.py) ----------------
+const brk = (() => {
+  const cols = 8, rows = 6, colors = ['#FF375F','#FF9F0A','#FFD60A','#30D158','#00E5FF','#BF5AF2'];
+  const bricks = [];
+  function resetBricks() {
+    bricks.length = 0;
+    const bw = (456 - 32 - 6 * 7) / 8;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+      bricks.push({ x: 16 + c * (bw + 6), y: 78 + r * 28, w: bw, h: 22, col: colors[r] });
+  }
+  resetBricks();
+  return { px: 228, bx: 228, by: 540, vx: 195, vy: -310, score: 0, trail: [], bricks, resetBricks };
+})();
+
+const snk = (() => {
+  const cols = 21, rows = 30;
+  return { body: [[10,15],[9,15],[8,15],[7,15],[6,15]], dir: [1,0], food: [16,12], score: 0, acc: 0, cols, rows };
+})();
+
+function stepBreakout(dt) {
+  brk.trail.push([brk.bx, brk.by]); if (brk.trail.length > 5) brk.trail.shift();
+  brk.bx += brk.vx * dt; brk.by += brk.vy * dt;
+  if (brk.bx < 14) { brk.bx = 14; brk.vx = Math.abs(brk.vx); }
+  if (brk.bx > 442) { brk.bx = 442; brk.vx = -Math.abs(brk.vx); }
+  if (brk.by < 62) { brk.by = 62; brk.vy = Math.abs(brk.vy); }
+  brk.px += Math.max(-420 * dt, Math.min(420 * dt, brk.bx - brk.px));
+  brk.px = Math.max(56, Math.min(400, brk.px));
+  if (brk.vy > 0 && brk.by >= 648 && brk.by <= 666 && Math.abs(brk.bx - brk.px) <= 56) {
+    brk.vy = -Math.abs(brk.vy); brk.vx = ((brk.bx - brk.px) / 50) * 260;
+  }
+  for (let i = 0; i < brk.bricks.length; i++) {
+    const b = brk.bricks[i];
+    if (brk.bx >= b.x - 7 && brk.bx <= b.x + b.w + 7 && brk.by >= b.y - 7 && brk.by <= b.y + b.h + 7) {
+      brk.vy = -brk.vy; brk.bricks.splice(i, 1); brk.score += 10; break;
+    }
+  }
+  if (brk.by > 720) { brk.bx = brk.px; brk.by = 610; brk.vy = -310; }
+  if (!brk.bricks.length) brk.resetBricks();
+}
+
+function stepSnake(dt) {
+  snk.acc += dt;
+  if (snk.acc < 0.085) return;
+  snk.acc = 0;
+  const [hx, hy] = snk.body[0];
+  const occ = new Set(snk.body.slice(0, -1).map(p => p[0] + ',' + p[1]));
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  let best = snk.dir, bestD = 1e9;
+  for (const [dx, dy] of dirs) {
+    const nx = hx + dx, ny = hy + dy;
+    if (nx < 0 || nx >= snk.cols || ny < 0 || ny >= snk.rows || occ.has(nx + ',' + ny)) continue;
+    const dist = Math.abs(nx - snk.food[0]) + Math.abs(ny - snk.food[1]);
+    if (dist < bestD) { bestD = dist; best = [dx, dy]; }
+  }
+  snk.dir = best;
+  const nx = hx + best[0], ny = hy + best[1];
+  if (nx < 0 || nx >= snk.cols || ny < 0 || ny >= snk.rows || occ.has(nx + ',' + ny)) {
+    snk.body = [[10,15],[9,15],[8,15],[7,15],[6,15]]; snk.score = 0; return;
+  }
+  snk.body.unshift([nx, ny]);
+  if (nx === snk.food[0] && ny === snk.food[1]) {
+    snk.score += 10;
+    snk.food = [Math.floor(Math.random() * snk.cols), Math.floor(Math.random() * snk.rows)];
+  } else snk.body.pop();
+}
+
+// ---------------- 480x854 Canvas Renderer ----------------
+const canvas = document.getElementById('demoCanvas');
+const ctx = canvas.getContext('2d');
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function drawCard(x, y, w, h, r, fill, border) {
+  roundRect(x, y, w, h, r || 12);
+  ctx.fillStyle = fill; ctx.fill();
+  if (border && border !== fill) { ctx.strokeStyle = border; ctx.lineWidth = 2; ctx.stroke(); }
+}
+function drawText(txt, x, y, sz, col, align, bold, mono) {
+  ctx.fillStyle = col;
+  ctx.font = (bold ? '700 ' : '400 ') + sz + 'px ' + (mono ? 'ui-monospace,Consolas,monospace' : 'sans-serif');
+  ctx.textAlign = align || 'left';
+  ctx.fillText(txt, x, y);
+}
+function getVar(k) {
+  if (k === 'conn_badge') return '● DEMO · 127.0.0.1';
+  if (k === 'proc_title') {
+    const spec = dashboards[curIdx];
+    const pw = spec && (spec.widgets || []).find(w => w && w.type === 'proc_list');
+    return t('procTitle')((pw && pw.max) || 10, procRamMode);
+  }
+  if (k === 'proc_accent') return procRamMode ? C.green : C.cyan;
+  return (sim.state.vars && sim.state.vars[k]) || '';
+}
+function getNum(k) { return (sim.state.nums && sim.state.nums[k]) || 0; }
+function evalTpl(tpl) { return String(tpl || '').replace(/\{([a-zA-Z0-9_]+)\}/g, (_, k) => getVar(k)); }
+function resolveColor(spec, fb) {
+  if (!spec) return fb || C.cyan;
+  if (spec.startsWith('auto:')) {
+    const v = getNum(spec.slice(5));
+    if (spec.includes('temp')) return v >= 82 ? C.red : (v >= 68 ? C.amber : C.green);
+    return v >= 85 ? C.red : (v >= 65 ? C.amber : C.cyan);
+  }
+  if (spec === 'ref:proc_accent') return procRamMode ? C.green : C.cyan;
+  if (spec === 'ref:media_accent') return C.purple;
+  return spec;
+}
+function drawSparkline(x, y, w, h, arr, fg, bg, alpha, arr2, fg2) {
+  drawCard(x, y, w, h, 8, bg || '#0A0F1A', '#1A253B');
+  if (!arr || arr.length < 2) return;
+  const n = arr.length, sx = (w - 6) / (n - 1);
+  ctx.beginPath(); ctx.moveTo(x + 3, y + h - 3);
+  arr.forEach((v, i) => ctx.lineTo(x + 3 + i * sx, y + h - 3 - (h - 6) * (Math.max(0, Math.min(100, v)) / 100)));
+  ctx.lineTo(x + 3 + (n - 1) * sx, y + h - 3); ctx.closePath();
+  ctx.save(); ctx.globalAlpha = (alpha || 55) / 255; ctx.fillStyle = fg; ctx.fill(); ctx.restore();
+  ctx.beginPath();
+  arr.forEach((v, i) => { const px = x + 3 + i * sx, py = y + h - 3 - (h - 6) * (Math.max(0, Math.min(100, v)) / 100); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+  ctx.strokeStyle = fg; ctx.lineWidth = 2.4; ctx.stroke();
+  if (arr2 && arr2.length > 1) {
+    ctx.beginPath();
+    arr2.forEach((v, i) => { const px = x + 3 + i * sx, py = y + h - 3 - (h - 6) * (Math.max(0, Math.min(100, v)) / 100); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    ctx.strokeStyle = fg2 || C.orange; ctx.lineWidth = 2.2; ctx.stroke();
+  }
+}
+
+function drawRemoteDemo(x, y, w, h, app, nowSec) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.translate(x, y);
+  ctx.fillStyle = '#060A13'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#0E1728'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let gx = 0; gx <= w; gx += 28) { ctx.moveTo(gx, 54); ctx.lineTo(gx, h); }
+  for (let gy = 54; gy <= h; gy += 28) { ctx.moveTo(0, gy); ctx.lineTo(w, gy); }
+  ctx.stroke();
+  ctx.fillStyle = '#0B1222'; ctx.fillRect(0, 0, w, 54);
+  ctx.fillStyle = '#1F3557'; ctx.fillRect(0, 54, w, 2);
+
+  if (app === 'py_snake') {
+    drawText('SCORE ' + snk.score + '  LEN ' + snk.body.length, 14, 24, 15, C.green, 'left', true, true);
+    drawText('PY BFS AI · 30FPS', w - 14, 24, 13, C.cyan, 'right', true, true);
+    drawCard(15, 65, 426, 606, 10, '#080E1A', '#21365A');
+    const pulse = 1 + 0.18 * Math.sin(nowSec * 7);
+    ctx.beginPath(); ctx.arc(18 + snk.food[0] * 20 + 10, 68 + snk.food[1] * 20 + 10, 7 * pulse, 0, Math.PI * 2);
+    ctx.fillStyle = C.green; ctx.fill();
+    const pal = ['#00E5FF','#16DCBE','#2AD47D','#5EBCFA','#987CF8','#BF5AF2'];
+    for (let i = snk.body.length - 1; i >= 0; i--) {
+      const [sx, sy] = snk.body[i];
+      const col = i === 0 ? C.cyan : pal[Math.min(pal.length - 1, Math.floor(i * pal.length / snk.body.length))];
+      drawCard(18 + sx * 20 + 1.5, 68 + sy * 20 + 1.5, 17, 17, 5, col, i === 0 ? C.white : col);
+    }
+  } else {
+    drawText('SCORE ' + brk.score, 14, 24, 15, C.cyan, 'left', true, true);
+    drawText('PY AI · 30FPS', w - 14, 24, 13, C.green, 'right', true, true);
+    brk.bricks.forEach(b => drawCard(b.x, b.y, b.w, b.h, 5, b.col, b.col));
+    drawCard(brk.px - 48, 656, 96, 14, 7, C.cyan, C.white);
+    brk.trail.forEach((p, idx) => { ctx.beginPath(); ctx.arc(p[0], p[1], 2 + idx, 0, Math.PI * 2); ctx.fillStyle = '#1D5E7A'; ctx.fill(); });
+    ctx.beginPath(); ctx.arc(brk.bx, brk.by, 7.5, 0, Math.PI * 2); ctx.fillStyle = C.white; ctx.fill();
+  }
+  ctx.restore();
+}
+
+let lastFrameTs = performance.now();
+function renderFrame(ts) {
+  const dt = Math.min(0.05, Math.max(0.005, (ts - lastFrameTs) / 1000));
+  lastFrameTs = ts;
+  const nowSec = ts / 1000;
+
+  // Animate 20-band EQ & games smoothly at 30-60 FPS
+  for (let i = 0; i < 20; i++) {
+    const target = Math.max(8, Math.min(96, 48 + 38 * Math.sin(nowSec * 5.2 + i * 0.55) * Math.cos(nowSec * 2.3 + i * 0.2)));
+    sim.eq[i] = sim.eq[i] * 0.72 + target * 0.28;
+    sim.eqPeaks[i] = Math.max(sim.eq[i], sim.eqPeaks[i] - 32 * dt);
+  }
+  stepBreakout(dt);
+  stepSnake(dt);
+
+  const spec = dashboards[curIdx];
+  ctx.fillStyle = (spec && spec.background) || C.bg;
+  ctx.fillRect(0, 0, VW, VH);
+
+  const histMap = { cpu_hist: sim.cpuHist, gpu_hist: sim.gpuHist, ram_hist: sim.ramHist, net_dn_hist: sim.dnHist, net_up_hist: sim.upHist };
+  if (spec) {
+    (spec.widgets || []).forEach(w => {
+      const tp = w.type;
+      if (tp === 'card') drawCard(w.x, w.y, w.w, w.h, w.r || 14, resolveColor(w.fill, C.card), resolveColor(w.border, C.border));
+      else if (tp === 'rect') { ctx.fillStyle = resolveColor(w.color, C.border); ctx.fillRect(w.x, w.y, w.w, w.h); }
+      else if (tp === 'text') drawText(evalTpl(resolveI18n(w.text)), w.x, w.y, w.size || 20, resolveColor(w.color, C.white), w.align || 'left', !!w.bold, !!w.mono);
+      else if (tp === 'bar') {
+        const val = Math.max(0, Math.min(100, getNum(w.value)));
+        roundRect(w.x, w.y, w.w, w.h, w.h / 2); ctx.fillStyle = resolveColor(w.bg, C.track); ctx.fill();
+        if (val > 1) { roundRect(w.x, w.y, Math.max(w.h, w.w * val / 100), w.h, w.h / 2); ctx.fillStyle = resolveColor(w.fg, C.cyan); ctx.fill(); }
+      } else if (tp === 'ring') {
+        const val = Math.max(0, Math.min(100, getNum(w.value)));
+        ctx.beginPath(); ctx.arc(w.cx, w.cy, w.r || 60, 0, Math.PI * 2); ctx.strokeStyle = resolveColor(w.bg, C.track); ctx.lineWidth = w.stroke || 16; ctx.stroke();
+        ctx.beginPath(); ctx.arc(w.cx, w.cy, w.r || 60, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (val / 100));
+        ctx.strokeStyle = resolveColor(w.fg, C.cyan); ctx.lineWidth = w.stroke || 16; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt';
+      } else if (tp === 'sparkline') drawSparkline(w.x, w.y, w.w, w.h, histMap[w.history || 'cpu_hist'], resolveColor(w.fg, C.cyan), resolveColor(w.bg, '#0A0F1A'), w.alpha, w.history2 ? histMap[w.history2] : null, resolveColor(w.fg2, C.orange));
+      else if (tp === 'core_bars') {
+        const gap = 3, bw = (w.w - gap * 15) / 16;
+        sim.cores.forEach((v, i) => {
+          const bx = w.x + i * (bw + gap);
+          ctx.fillStyle = '#141B2D'; ctx.fillRect(bx, w.y, bw, w.h);
+          const bh = Math.max(3, w.h * v / 100);
+          ctx.fillStyle = v > 80 ? C.red : (v > 55 ? C.amber : C.cyan);
+          ctx.fillRect(bx, w.y + w.h - bh, bw, bh);
+        });
+      } else if (tp === 'spectrum') {
+        const gap = 4, bw = (w.w - gap * 19) / 20;
+        for (let i = 0; i < 20; i++) {
+          const bh = Math.max(4, w.h * sim.eq[i] / 100);
+          ctx.fillStyle = sim.eq[i] > 75 ? C.pink : (sim.eq[i] > 45 ? C.amber : C.cyan);
+          ctx.fillRect(w.x + i * (bw + gap), w.y + w.h - bh, bw, bh);
+          ctx.fillStyle = C.white;
+          ctx.fillRect(w.x + i * (bw + gap), w.y + w.h - sim.eqPeaks[i] / 100 * (w.h - 4) - 4, bw, 4);
+        }
+      } else if (tp === 'proc_list') {
+        const list = [...sim.procs].sort((a, b) => procRamMode ? (b.mem_mb - a.mem_mb) : (b.cpu - a.cpu));
+        const maxN = Math.min(w.max || 10, list.length);
+        const effBar = showProcBar && (w.show_bar !== false);
+        const step = (w.row_h && w.row_h > 0) ? w.row_h : (effBar ? 58 : 34);
+        for (let i = 0; i < maxN; i++) {
+          const p = list[i], ry = w.y + i * step;
+          const pct = procRamMode ? p.mem_pct : p.cpu;
+          drawText((i + 1) + '. ' + p.name, w.x, ry + 20, 17, C.white, 'left', true, true);
+          drawText(pct.toFixed(1) + '%', w.x + w.w - 96, ry + 20, 16, procRamMode ? C.green : C.cyan, 'right', true, true);
+          drawText(p.mem_mb + 'M', w.x + w.w, ry + 20, 16, C.muted, 'right', false, true);
+          if (effBar) {
+            roundRect(w.x, ry + 32, w.w, 8, 4); ctx.fillStyle = C.track; ctx.fill();
+            roundRect(w.x, ry + 32, Math.max(8, w.w * Math.min(100, pct) / 100), 8, 4);
+            ctx.fillStyle = procRamMode ? C.green : C.cyan; ctx.fill();
+          }
+        }
+      } else if (tp === 'disk_list') {
+        sim.disks.slice(0, w.max || 3).forEach((d, i) => {
+          const ry = w.y + i * 42;
+          drawText(d.label, w.x, ry + 16, 16, C.white, 'left', true, true);
+          drawText(d.used + ' / ' + d.total + ' (' + d.pct.toFixed(0) + '%)', w.x + w.w, ry + 16, 14, C.muted, 'right', false, true);
+          roundRect(w.x, ry + 24, w.w, 8, 4); ctx.fillStyle = C.track; ctx.fill();
+          roundRect(w.x, ry + 24, w.w * d.pct / 100, 8, 4); ctx.fillStyle = d.pct > 80 ? C.red : C.cyan; ctx.fill();
+        });
+      } else if (tp === 'macro_grid') {
+        const cols = w.cols || 3, keys = w.keys || KEY_ORDER, rows = Math.ceil(keys.length / cols), gap = 8;
+        const cw = (w.w - gap * (cols - 1)) / cols, ch = (w.h - gap * (rows - 1)) / rows;
+        keys.forEach((k, idx) => {
+          const bx = w.x + (idx % cols) * (cw + gap), by = w.y + Math.floor(idx / cols) * (ch + gap), info = sim.macros[k] || { label: k, color: C.cyan };
+          drawCard(bx, by, cw, ch, 10, C.cardAlt, info.color);
+          drawText(k, bx + cw / 2, by + (w.compact ? 17 : ch * 0.42), w.compact ? 11 : 14, info.color, 'center', true, true);
+          drawText(info.label, bx + cw / 2, by + (w.compact ? 35 : ch * 0.72), w.compact ? 13 : 17, C.white, 'center', true, false);
+        });
+      } else if (tp === 'weather_icon') {
+        ctx.beginPath(); ctx.arc(w.cx, w.cy, (w.r || 48) * 0.55, 0, Math.PI * 2); ctx.fillStyle = C.amber; ctx.fill();
+      } else if (tp === 'forecast_row') {
+        const fc = sim.state.forecast || [], gap = 8, cw = (w.w - gap * 2) / 3;
+        fc.forEach((f, i) => {
+          const fx = w.x + i * (cw + gap);
+          drawCard(fx, w.y, cw, w.h, 12, C.cardAlt, C.border);
+          drawText(f.day, fx + cw / 2, w.y + 28, 16, C.cyan, 'center', true, false);
+          drawText(f.desc, fx + cw / 2, w.y + 56, 14, C.muted, 'center', false, false);
+          drawText(f.lo + '~' + f.hi, fx + cw / 2, w.y + w.h - 16, 15, C.white, 'center', true, true);
+        });
+      } else if (tp === 'album_art') {
+        const sz = w.size || 180;
+        drawCard(w.x, w.y, sz, sz, 12, '#141B30', C.purple);
+        ctx.beginPath(); ctx.arc(w.x + sz / 2, w.y + sz / 2, sz * 0.34, 0, Math.PI * 2); ctx.strokeStyle = C.cyan; ctx.lineWidth = 4; ctx.stroke();
+        ctx.beginPath(); ctx.arc(w.x + sz / 2, w.y + sz / 2, sz * 0.1, 0, Math.PI * 2); ctx.fillStyle = C.purple; ctx.fill();
+      } else if (tp === 'timer_card') {
+        drawCard(w.x, w.y, w.w, w.h, 16, C.cardAlt, C.cyan);
+        const rem = Math.max(0, 1500 - Math.floor(nowSec % 1500));
+        drawText(String(Math.floor(rem / 60)).padStart(2, '0') + ':' + String(rem % 60).padStart(2, '0'), w.x + w.w / 2, w.y + w.h * 0.56, 58, C.cyan, 'center', true, true);
+        drawText('POMODORO · LIVE', w.x + w.w / 2, w.y + w.h * 0.80, 14, C.muted, 'center', true, true);
+      } else if (tp === 'app_icon') {
+        const sz = w.size || 56; drawCard(w.x, w.y, sz, sz, 12, C.cardAlt, C.cyan);
+        drawText('VS', w.x + sz / 2, w.y + sz * 0.66, sz * 0.38, C.cyan, 'center', true, true);
+      } else if (tp === 'astur_map') {
+        drawCard(w.x, w.y, w.w, 52, 12, C.card, C.border);
+        sim.astur.workspaces.forEach((ws, i) => {
+          drawCard(w.x + 12 + i * 54, w.y + 10, 44, 32, 8, ws.active ? C.cyan : C.cardAlt, ws.active ? C.cyan : C.border);
+          drawText(String(ws.id), w.x + 34 + i * 54, w.y + 32, 16, ws.active ? C.bg : C.muted, 'center', true, true);
+        });
+        const my = w.y + 62, mh = w.h - 62;
+        drawCard(w.x, my, w.w, mh, 14, '#090F1E', C.border);
+        sim.astur.windows.forEach(wi => {
+          const rx = w.x + 10 + wi.nx * (w.w - 20), ry = my + 10 + wi.ny * (mh - 20), rw = wi.nw * (w.w - 20), rh = wi.nh * (mh - 20);
+          drawCard(rx, ry, rw, rh, 10, wi.focused ? '#14355C' : '#151C2D', wi.focused ? C.cyan : '#3E5072');
+          drawText(wi.app, rx + rw / 2, ry + rh / 2 + 6, 16, wi.focused ? C.white : '#A5B7D6', 'center', wi.focused, true);
+        });
+      } else if (tp === 'arcade_demo') {
+        drawRemoteDemo(w.x, w.y, w.w, w.h, 'py_breakout', nowSec);
+      } else if (tp === 'remote_canvas') {
+        drawRemoteDemo(w.x, w.y, w.w, w.h, w.app || 'py_breakout', nowSec);
+      }
+    });
+  }
+
+  // Bottom 1..0 Nav Bar (1:1 match with Android)
+  ctx.fillStyle = '#0A0F1A'; ctx.fillRect(0, 810, VW, 44);
+  ctx.fillStyle = C.border; ctx.fillRect(0, 810, VW, 2);
+  const pillW = (456 - 36) / 10;
+  for (let i = 0; i < 10; i++) {
+    const px = 12 + i * (pillW + 4), active = (i === curIdx);
+    drawCard(px, 817, pillW, 30, 7, active ? C.cyan : C.card, active ? C.cyan : C.border);
+    drawText(i === 9 ? '0' : String(i + 1), px + pillW / 2, 839, 17, active ? C.bg : C.muted, 'center', true, true);
+  }
+  requestAnimationFrame(renderFrame);
+}
+
+canvas.addEventListener('click', ev => {
+  const rect = canvas.getBoundingClientRect();
+  const vx = (ev.clientX - rect.left) * (VW / rect.width);
+  const vy = (ev.clientY - rect.top) * (VH / rect.height);
+  if (vy >= 810) {
+    const idx = Math.max(0, Math.min(9, Math.floor((vx - 12) / (456 / 10))));
+    if (idx < dashboards.length) selectDash(idx);
+    return;
+  }
+  const spec = dashboards[curIdx];
+  if (!spec) return;
+  for (const w of (spec.widgets || [])) {
+    if (w.type === 'macro_grid' && vx >= w.x && vx <= w.x + w.w && vy >= w.y && vy <= w.y + w.h) {
+      const cols = w.cols || 3, keys = w.keys || KEY_ORDER, rows = Math.ceil(keys.length / cols);
+      const k = keys[Math.min(rows - 1, Math.floor((vy - w.y) / (w.h / rows))) * cols + Math.min(cols - 1, Math.floor((vx - w.x) / (w.w / cols)))];
+      if (k) showToast(t('macroToast')(k));
+      return;
+    }
+  }
+});
+
+setLang(lang);
+requestAnimationFrame(renderFrame);
+</script>
+</body>
+</html>
