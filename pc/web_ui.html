@@ -589,85 +589,85 @@ main {
 
       <div id="aiModeDash" style="display:flex;flex-direction:column;gap:14px;">
       <div class="ai-box">
-        <h3><span>① 描述你想要的仪表盘（自动附加完整格式规范与全部可用组件/变量）</span></h3>
+        <h3><span data-i18n="aiDashH1">① 描述你想要的仪表盘（自动附加完整格式规范与全部可用组件/变量）</span></h3>
         <div class="chip-row">
-          <span class="chip" onclick="setAiIdea('设计一个赛博朋克紫粉配色的音乐+实时频谱+大时钟仪表盘，上方大字显示时间和日期，中间显示专辑封面与歌词，底部放频谱和4个常用快捷键')">🎵 赛博音乐时钟</span>
-          <span class="chip" onclick="setAiIdea('设计一个黑客终端绿色单色风格的硬核性能监控屏，展示全核CPU柱状图、CPU/GPU/内存波形、磁盘读写与实时网速')">💻 矩阵终端监控</span>
-          <span class="chip" onclick="setAiIdea('设计一个暖色调复古气象时钟仪表盘，超大时间与星期、天气图标、体感温度、湿度风速与未来3天预报，底部精简显示CPU/RAM')">🌤 复古气象站</span>
-          <span class="chip" onclick="setAiIdea('设计一个电竞HUD仪表盘，顶部大号FPS与GPU温度功耗，中间双环形表展示GPU/VRAM，下方显示CPU/GPU双线波形和实时网速')">🎮 电竞帧率HUD</span>
+          <span class="chip" data-i18n="chipMusic" onclick="setAiIdea('Design a cyberpunk purple-pink music + live spectrum + giant clock dashboard with album art, lyrics, spectrum and 4 quick macros')">🎵 赛博音乐时钟</span>
+          <span class="chip" data-i18n="chipMatrix" onclick="setAiIdea('Design a hacker terminal monochrome green performance monitor showing all-core CPU bars, CPU/GPU/RAM sparklines, disk I/O and live network speed')">💻 矩阵终端监控</span>
+          <span class="chip" data-i18n="chipWeather" onclick="setAiIdea('Design a warm retro weather clock dashboard with giant time/weekday, weather icon, feels-like temp, humidity, wind, 3-day forecast and compact CPU/RAM')">🌤 复古气象站</span>
+          <span class="chip" data-i18n="chipGaming" onclick="setAiIdea('Design an esports gaming HUD with giant FPS, GPU temp/power, dual ring gauges for GPU/VRAM, CPU/GPU dual sparkline and live network speed')">🎮 电竞帧率HUD</span>
         </div>
-        <textarea id="aiUserPrompt" rows="3" placeholder="例如：帮我设计一个极简暗色风格的桌面时钟+天气+GPU温度仪表盘，数字要大、重点突出..."></textarea>
+        <textarea id="aiUserPrompt" rows="3" data-i18n-ph="aiDashPh" placeholder="例如：帮我设计一个极简暗色风格的桌面时钟+天气+GPU温度仪表盘，数字要大、重点突出..."></textarea>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-          <button class="btn primary" onclick="copyFullAiPrompt()">📋 生成并复制完整 Prompt 发给 AI</button>
-          <button class="btn sm" onclick="togglePromptPreview()">👁 查看/隐藏完整 Prompt</button>
+          <button class="btn primary" data-i18n="btnCopyDashPrompt" onclick="copyFullAiPrompt()">📋 生成并复制完整 Prompt 发给 AI</button>
+          <button class="btn sm" data-i18n="btnTogglePrompt" onclick="togglePromptPreview()">👁 查看/隐藏完整 Prompt</button>
         </div>
         <textarea id="aiPromptPreview" rows="8" readonly style="display:none;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#9bb2d8;"></textarea>
       </div>
 
       <div class="ai-box" style="flex:1;">
-        <h3><span>② 粘贴 AI 的完整回复（自动识别提取 JSON，无需手动删文字）</span><span id="aiExtractBadge" style="font-size:12px;color:var(--muted);"></span></h3>
-        <textarea id="aiReplyInput" rows="7" placeholder="把 ChatGPT / Gemini / Claude / DeepSeek 等 AI 的整段回复直接粘贴到这里..."></textarea>
+        <h3><span data-i18n="aiDashH2">② 粘贴 AI 的完整回复（自动识别提取 JSON，无需手动删文字）</span><span id="aiExtractBadge" style="font-size:12px;color:var(--muted);"></span></h3>
+        <textarea id="aiReplyInput" rows="7" data-i18n-ph="aiReplyPh" placeholder="把 ChatGPT / Gemini / Claude / DeepSeek 等 AI 的整段回复直接粘贴到这里..."></textarea>
         <div class="ai-save-row">
-          <button class="btn warn" onclick="extractAndPreviewAiJson()">⚡ 自动提取 JSON 并实时预览</button>
-          <input id="aiSaveFilename" type="text" placeholder="16_ai_custom.json">
-          <button class="btn success" onclick="saveAiDashboard()">💾 保存为新仪表盘</button>
+          <button class="btn warn" data-i18n="btnExtractJson" onclick="extractAndPreviewAiJson()">⚡ 自动提取 JSON 并实时预览</button>
+          <input id="aiSaveFilename" type="text" placeholder="18_ai_custom.json">
+          <button class="btn success" data-i18n="btnSaveAiDash" onclick="saveAiDashboard()">💾 保存为新仪表盘</button>
         </div>
-        <textarea id="aiExtractedJson" rows="6" spellcheck="false" placeholder="提取出的标准 JSON 会显示在这里（可直接微调再保存）..." style="font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#dbe7ff;"></textarea>
+        <textarea id="aiExtractedJson" rows="6" spellcheck="false" data-i18n-ph="aiExtractedPh" placeholder="提取出的标准 JSON 会显示在这里（可直接微调再保存）..." style="font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#dbe7ff;"></textarea>
       </div>
       </div>
 
       <div id="aiModeCanvas" style="display:none;flex-direction:column;gap:14px;">
         <div class="ai-box">
-          <h3><span>① 描述你想要的 Python 实时动画或游戏（自动附加 456×720 长连接矢量绘图协议）</span></h3>
+          <h3><span data-i18n="aiPyH1">① 描述你想要的 Python 实时动画或游戏（自动附加 456×720 长连接矢量绘图协议）</span></h3>
           <div class="chip-row">
-            <span class="chip" onclick="setCanvasAiIdea('matrix_rain', 'PY 黑客帝国代码雨', '编写一个黑客帝国风格的赛博数字雨实时动画，多列绿色与青色高亮字符流以不同速度下落，头部发白光，带微妙渐变尾迹和底部实时状态条')">🌧 黑客帝国代码雨</span>
-            <span class="chip" onclick="setCanvasAiIdea('space_shooter', 'PY 星际弹幕射击', '编写一个赛博霓虹纵版太空射击游戏演示，飞船带智能AI自动躲避敌弹并齐射激光，多波敌机编队与爆炸粒子特效，支持 F1/F2/OK 手动接管')">🚀 星际弹幕射击</span>
-            <span class="chip" onclick="setCanvasAiIdea('solar_orbit', 'PY 赛博星系轨道', '编写一个极具科幻感的太阳系行星轨道实时动画演示，中心发光恒星、多层椭圆轨道、带卫星的行星、流星划过和星座连线背景')">🪐 赛博星系轨道</span>
-            <span class="chip" onclick="setCanvasAiIdea('neon_tetris', 'PY 霓虹俄罗斯方块', '编写一个带AI自动落块演算的赛博霓虹俄罗斯方块演示，不同颜色方块带边框高光，消行时有炫酷粒子爆发和分数连击显示')">🧱 霓虹俄罗斯方块</span>
-            <span class="chip" onclick="setCanvasAiIdea('particle_wave', 'PY 量子声波粒子场', '编写一个炫酷的3D透视正弦波点阵与赛博霓虹粒子海洋动画，随时间起伏变色，带雷达扫描线和几何能量环')">✨ 量子粒子波纹</span>
+            <span class="chip" data-i18n="chipRain" onclick="setCanvasAiIdea('matrix_rain', 'PY Matrix Rain', 'Create a Matrix-style digital rain animation with glowing white lead glyphs, green/cyan trails at varied speeds, and a subtle cyber status bar')">🌧 黑客帝国代码雨</span>
+            <span class="chip" data-i18n="chipShooter" onclick="setCanvasAiIdea('space_shooter', 'PY Space Shooter', 'Create a vertical cyberpunk neon space shooter with smart AI auto-dodge and laser volleys, enemy waves, explosion particles, and manual F1/F2/OK override')">🚀 星际弹幕射击</span>
+            <span class="chip" data-i18n="chipOrbit" onclick="setCanvasAiIdea('solar_orbit', 'PY Solar Orbit', 'Create a sci-fi solar system orbital animation with glowing central star, elliptical orbits, planets with moons, shooting stars and constellation lines')">🪐 赛博星系轨道</span>
+            <span class="chip" data-i18n="chipTetris" onclick="setCanvasAiIdea('neon_tetris', 'PY Neon Tetris', 'Create a cyberpunk neon Tetris demo with smart AI placement, glowing block borders, line-clear particle bursts and combo score HUD')">🧱 霓虹俄罗斯方块</span>
+            <span class="chip" data-i18n="chipWave" onclick="setCanvasAiIdea('particle_wave', 'PY Particle Wave', 'Create a 3D perspective sine-wave neon particle ocean animation with shifting colors, radar sweep lines and geometric energy rings')">✨ 量子粒子波纹</span>
           </div>
-          <textarea id="aiCanvasPrompt" rows="3" placeholder="例如：编写一个赛博朋克风格的霓虹烟花与城市天际线实时动画，支持按 OK 键在随机位置绽放大型礼花..."></textarea>
+          <textarea id="aiCanvasPrompt" rows="3" data-i18n-ph="aiPyPh" placeholder="例如：编写一个赛博朋克风格的霓虹烟花与城市天际线实时动画，支持按 OK 键绽放礼花..."></textarea>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-            <button class="btn primary" onclick="copyFullCanvasAiPrompt()">📋 生成并复制 Python 绘图 Prompt 发给 AI</button>
-            <button class="btn sm" onclick="toggleCanvasPromptPreview()">👁 查看/隐藏完整 Prompt</button>
+            <button class="btn primary" data-i18n="btnCopyPyPrompt" onclick="copyFullCanvasAiPrompt()">📋 生成并复制 Python 绘图 Prompt 发给 AI</button>
+            <button class="btn sm" data-i18n="btnTogglePrompt" onclick="toggleCanvasPromptPreview()">👁 查看/隐藏完整 Prompt</button>
           </div>
           <textarea id="aiCanvasPromptPreview" rows="8" readonly style="display:none;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#9bb2d8;"></textarea>
         </div>
 
         <div class="ai-box">
           <h3>
-            <span>② Python 代码编辑器（支持直接粘贴 AI 回复并自动提取代码，热加载实时推流）</span>
+            <span data-i18n="aiPyH2">② Python 代码编辑器（支持直接粘贴 AI 回复并自动提取代码，热加载实时推流）</span>
             <span id="aiCanvasBadge" style="font-size:12px;color:var(--muted);"></span>
           </h3>
           <div class="ai-save-row" style="flex-wrap:wrap;">
-            <button class="btn sm primary" onclick="newCanvasAppDraft()" title="清空代码和应用ID，准备粘贴新程序">＋ 新建</button>
-            <input id="aiCanvasAppId" type="text" placeholder="新应用ID (如 star_field)" style="max-width:155px;">
-            <input id="aiCanvasDashName" type="text" placeholder="仪表盘标题 (如 PY 星空)" style="max-width:170px;">
+            <button class="btn sm primary" data-i18n="btnNewPy" onclick="newCanvasAppDraft()">＋ 新建</button>
+            <input id="aiCanvasAppId" type="text" data-i18n-ph="pyAppIdPh" placeholder="新应用ID (如 star_field)" style="max-width:155px;">
+            <input id="aiCanvasDashName" type="text" data-i18n-ph="pyDashNamePh" placeholder="仪表盘标题 (如 PY 星空)" style="max-width:170px;">
             <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;">
-              <input id="aiCanvasAutoDash" type="checkbox" checked> 自动生成仪表盘
+              <input id="aiCanvasAutoDash" type="checkbox" checked> <span data-i18n="lblAutoDash">自动生成仪表盘</span>
             </label>
-            <button class="btn sm" onclick="pyEditorUndo()" title="撤销 (Ctrl+Z)">↶ 撤销</button>
-            <button class="btn sm" onclick="pyEditorRedo()" title="重做 (Ctrl+Y)">↷ 重做</button>
+            <button class="btn sm" data-i18n="btnUndo" onclick="pyEditorUndo()" title="Ctrl+Z">↶ 撤销</button>
+            <button class="btn sm" data-i18n="btnRedo" onclick="pyEditorRedo()" title="Ctrl+Y">↷ 重做</button>
             <button class="btn sm" onclick="togglePyEditorHeight()" id="btnPyTall">⤢ 加高编辑区</button>
-            <button class="btn success" onclick="loadAiCanvasPlugin()">⚡ 动态加载并实时预览</button>
+            <button class="btn success" data-i18n="btnHotLoadPy" onclick="loadAiCanvasPlugin()">⚡ 动态加载并实时预览</button>
           </div>
           <div id="pyEditorWrap" class="code-editor-wrap py-editor-wrap">
             <div class="code-editor-body">
               <div id="pyCodeGutter" class="code-gutter">1</div>
               <div class="code-stage">
                 <pre id="pyCodeHighlight" class="code-highlight" aria-hidden="true"></pre>
-                <textarea id="aiCanvasReply" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="直接把 AI 的完整回复（含 ```python ... ```）或纯 Python 代码粘贴到这里..."></textarea>
+                <textarea id="aiCanvasReply" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" data-i18n-ph="pyEditorPh" placeholder="直接把 AI 的完整回复（含 ```python ... ```）或纯 Python 代码粘贴到这里..."></textarea>
               </div>
             </div>
             <div class="code-status">
-              <span id="pyEditorStatus">Python 编辑器就绪 · 1 行</span>
-              <span>Tab/Shift+Tab 4空格缩进 · 自动闭合括号引号 · Ctrl+Z/Y 撤销重做 · Ctrl+S 热加载</span>
+              <span id="pyEditorStatus">Python Ready</span>
+              <span data-i18n="pyEditorHint">Tab/Shift+Tab 4空格缩进 · 自动闭合括号引号 · Ctrl+Z/Y 撤销重做 · Ctrl+S 热加载</span>
             </div>
           </div>
         </div>
 
         <div class="ai-box">
-          <h3><span>③ 已加载的 Python 长连接绘图应用（点击即刻 30FPS 实时预览）</span></h3>
+          <h3><span data-i18n="aiPyH3">③ 已加载的 Python 长连接绘图应用（点击即刻 30FPS 实时预览）</span></h3>
           <div id="canvasAppList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
         </div>
       </div>
@@ -675,8 +675,8 @@ main {
 
     <div id="tab-slots" class="tab-body active">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span style="font-size:13px;color:var(--muted);">为手机数字键 <b style="color:var(--cyan);">1–9 / 0</b> 指定要显示的仪表盘，选择即刻在左侧预览，保存后手机端自动热更新：</span>
-        <button class="btn success" onclick="saveSlots()">💾 保存按键分配并同步手机</button>
+        <span style="font-size:13px;color:var(--muted);" data-i18n="slotsHint">为手机数字键 1–9 / 0 指定要显示的仪表盘，选择即刻在左侧预览，保存后手机端自动热更新：</span>
+        <button class="btn success" data-i18n="btnSaveSlots" onclick="saveSlots()">💾 保存按键分配并同步手机</button>
       </div>
       <div class="slot-list" id="slotList"></div>
     </div>
@@ -684,17 +684,17 @@ main {
     <div id="tab-config" class="tab-body">
       <div class="row-grid">
         <div class="field">
-          <label>天气城市 (留空自动 IP 定位，如 Tokyo / Beijing / Shanghai)</label>
-          <input id="cfgCity" type="text" placeholder="自动定位">
+          <label data-i18n="lblCity">天气城市 (留空自动 IP 定位，如 Tokyo / Beijing / Shanghai)</label>
+          <input id="cfgCity" type="text" data-i18n-ph="phCity" placeholder="自动定位">
         </div>
         <div class="field">
-          <label>服务端口 (修改端口需重启服务端生效)</label>
+          <label data-i18n="lblPort">服务端口 (修改端口需重启服务端生效)</label>
           <input id="cfgPort" type="number" value="5789">
         </div>
-        <button class="btn success" onclick="saveConfig()">💾 保存配置</button>
+        <button class="btn success" data-i18n="btnSaveConfig" onclick="saveConfig()">💾 保存配置</button>
       </div>
       <div style="font-size:12px;color:var(--muted);display:flex;justify-content:space-between;">
-        <span>快捷键映射（按当前系统自动选择 Windows 或 Linux 目标，保存后立即热重载）</span>
+        <span data-i18n="macroHint">快捷键映射（按当前系统自动选择 Windows 或 Linux 目标，保存后立即热重载）</span>
         <span id="platformHint"></span>
       </div>
       <div class="macro-list" id="macroList"></div>
@@ -703,10 +703,10 @@ main {
     <div id="tab-layout" class="tab-body">
       <div class="json-toolbar">
         <select id="dashSelect" onchange="loadSelectedDashboard()"></select>
-        <button class="btn sm" onclick="editorUndo()" title="Ctrl+Z">↶ 撤销</button>
-        <button class="btn sm" onclick="editorRedo()" title="Ctrl+Y / Ctrl+Shift+Z">↷ 重做</button>
-        <button class="btn" onclick="formatJson()">✨ 格式化 JSON</button>
-        <button class="btn success" onclick="saveDashboard()">💾 保存并热重载</button>
+        <button class="btn sm" data-i18n="btnUndo" onclick="editorUndo()" title="Ctrl+Z">↶ 撤销</button>
+        <button class="btn sm" data-i18n="btnRedo" onclick="editorRedo()" title="Ctrl+Y / Ctrl+Shift+Z">↷ 重做</button>
+        <button class="btn" data-i18n="btnFormatJson" onclick="formatJson()">✨ 格式化 JSON</button>
+        <button class="btn success" data-i18n="btnSaveDash" onclick="saveDashboard()">💾 保存并热重载</button>
       </div>
       <div class="code-editor-wrap">
         <div class="code-editor-body">
@@ -718,8 +718,8 @@ main {
           </div>
         </div>
         <div class="code-status">
-          <span id="jsonValidStatus">准备就绪</span>
-          <span>自动补全 (Alt+/) · Tab 缩进 · Ctrl+Z/Y 撤销重做 · Ctrl+S 保存</span>
+          <span id="jsonValidStatus">Ready</span>
+          <span data-i18n="jsonEditorHint">自动补全 (Alt+/) · Tab 缩进 · Ctrl+Z/Y 撤销重做 · Ctrl+S 保存</span>
         </div>
       </div>
     </div>
@@ -747,21 +747,105 @@ const UI_DICT = {
     refresh: '↻ 刷新布局与配置', procBarOn: '📊 进程百分比条: 显示', procBarOff: '📊 进程百分比条: 隐藏',
     cycleOn: '⏸ 自动轮播预览: 开', cycleOff: '▶ 自动轮播预览: 关', res: '480 × 854 实时镜像',
     aiDash: '📊 AI 设计仪表盘 (JSON)', aiCanvas: '🎮 AI 编写实时动画/游戏 (Python 长连接)',
-    keyPrefix: '按键', procTitle: n => 'TOP ' + n + ' CPU 进程'
+    keyPrefix: '按键', previewBtn: '👁 预览', previewLbl: '预览', streamLbl: '实时推流', loadBtn: '✎ 载入', testBtn: '▶ 测试',
+    online: '● 在线', offline: '○ 连接断开', serverOs: '当前服务端系统: ', sameAsWin: 'Linux:同上',
+    tallExpand: '⤢ 加高编辑区', tallRestore: '⤡ 还原高度',
+    slotsHint: '为手机数字键 1–9 / 0 指定要显示的仪表盘，选择即刻在左侧预览，保存后手机端自动热更新：',
+    btnSaveSlots: '💾 保存按键分配并同步手机',
+    lblCity: '天气城市 (留空自动 IP 定位，如 Tokyo / Beijing / Shanghai)', phCity: '自动定位',
+    lblPort: '服务端口 (修改端口需重启服务端生效)', btnSaveConfig: '💾 保存配置',
+    macroHint: '快捷键映射（按当前系统自动选择 Windows 或 Linux 目标，保存后立即热重载）',
+    btnUndo: '↶ 撤销', btnRedo: '↷ 重做', btnFormatJson: '✨ 格式化 JSON', btnSaveDash: '💾 保存并热重载',
+    jsonEditorHint: '自动补全 (Alt+/) · Tab 缩进 · Ctrl+Z/Y 撤销重做 · Ctrl+S 保存',
+    aiDashH1: '① 描述你想要的仪表盘（自动附加完整格式规范与全部可用组件/变量）',
+    chipMusic: '🎵 赛博音乐时钟', chipMatrix: '💻 矩阵终端监控', chipWeather: '🌤 复古气象站', chipGaming: '🎮 电竞帧率HUD',
+    aiDashPh: '例如：帮我设计一个极简暗色风格的桌面时钟+天气+GPU温度仪表盘，数字要大、重点突出...',
+    btnCopyDashPrompt: '📋 生成并复制完整 Prompt 发给 AI', btnTogglePrompt: '👁 查看/隐藏完整 Prompt',
+    aiDashH2: '② 粘贴 AI 的完整回复（自动识别提取 JSON，无需手动删文字）',
+    aiReplyPh: '把 ChatGPT / Gemini / Claude / DeepSeek 等 AI 的整段回复直接粘贴到这里...',
+    btnExtractJson: '⚡ 自动提取 JSON 并实时预览', btnSaveAiDash: '💾 保存为新仪表盘',
+    aiExtractedPh: '提取出的标准 JSON 会显示在这里（可直接微调再保存）...',
+    aiPyH1: '① 描述你想要的 Python 实时动画或游戏（自动附加 456×720 长连接矢量绘图协议）',
+    chipRain: '🌧 黑客帝国代码雨', chipShooter: '🚀 星际弹幕射击', chipOrbit: '🪐 赛博星系轨道', chipTetris: '🧱 霓虹俄罗斯方块', chipWave: '✨ 量子粒子波纹',
+    aiPyPh: '例如：编写一个赛博朋克风格的霓虹烟花与城市天际线实时动画，支持按 OK 键绽放礼花...',
+    btnCopyPyPrompt: '📋 生成并复制 Python 绘图 Prompt 发给 AI',
+    aiPyH2: '② Python 代码编辑器（支持直接粘贴 AI 回复并自动提取代码，热加载实时推流）',
+    btnNewPy: '＋ 新建', pyAppIdPh: '新应用ID (如 star_field)', pyDashNamePh: '仪表盘标题 (如 PY 星空)',
+    lblAutoDash: '自动生成仪表盘', btnHotLoadPy: '⚡ 动态加载并实时预览',
+    pyEditorPh: '直接把 AI 的完整回复（含 ```python ... ```）或纯 Python 代码粘贴到这里...',
+    pyEditorHint: 'Tab/Shift+Tab 4空格缩进 · 自动闭合括号引号 · Ctrl+Z/Y 撤销重做 · Ctrl+S 热加载',
+    aiPyH3: '③ 已加载的 Python 长连接绘图应用（点击即刻 30FPS 实时预览）',
+    procTitle: n => 'TOP ' + n + ' CPU 进程'
   },
   ja: {
     tabSlots: '📱 キー割当 (1–0)', tabAi: '🤖 AI スタジオ', tabConfig: '⚙ 設定とマクロ', tabLayout: '🎨 JSON エディタ',
     refresh: '↻ 再読み込み', procBarOn: '📊 プロセスバー: 表示', procBarOff: '📊 プロセスバー: 非表示',
     cycleOn: '⏸ 自動切替: オン', cycleOff: '▶ 自動切替: オフ', res: '480 × 854 ライブミラー',
     aiDash: '📊 AI ダッシュボード設計 (JSON)', aiCanvas: '🎮 AI ライブ描画・ゲーム (Python)',
-    keyPrefix: 'キー', procTitle: n => 'TOP ' + n + ' CPU'
+    keyPrefix: 'キー', previewBtn: '👁 プレビュー', previewLbl: 'プレビュー', streamLbl: 'ライブ配信', loadBtn: '✎ 読込', testBtn: '▶ テスト',
+    online: '● オンライン', offline: '○ 切断', serverOs: 'サーバー OS: ', sameAsWin: 'Linux:同上',
+    tallExpand: '⤢ エディタ拡大', tallRestore: '⤡ 高さを戻す',
+    slotsHint: '数字キー 1–9 / 0 に表示するダッシュボードを割り当てます（選択で即プレビュー、保存でスマホに同期）：',
+    btnSaveSlots: '💾 キー割当を保存して同期',
+    lblCity: '天気の都市 (空欄で IP 自動検出、例: Tokyo / Osaka)', phCity: '自動検出',
+    lblPort: 'ポート番号 (変更後はサーバー再起動が必要)', btnSaveConfig: '💾 設定を保存',
+    macroHint: 'ショートカット設定（OS に応じて Windows / Linux ターゲットを自動選択・即時反映）',
+    btnUndo: '↶ 元に戻す', btnRedo: '↷ やり直す', btnFormatJson: '✨ JSON 整形', btnSaveDash: '💾 保存して即時反映',
+    jsonEditorHint: '自動補完 (Alt+/) · Tab インデント · Ctrl+Z/Y 履歴 · Ctrl+S 保存',
+    aiDashH1: '① 作りたいダッシュボードを説明（仕様・コンポーネント一覧を自動添付）',
+    chipMusic: '🎵 サイバー音楽時計', chipMatrix: '💻 マトリクス監視', chipWeather: '🌤 レトロ気象計', chipGaming: '🎮 ゲーミング HUD',
+    aiDashPh: '例：大きな時計と天気、GPU 温度・波形を見やすく配置したダークサイバー風ダッシュボード...',
+    btnCopyDashPrompt: '📋 AI 用プロンプトを生成してコピー', btnTogglePrompt: '👁 プロンプト表示/非表示',
+    aiDashH2: '② AI の返答をそのまま貼り付け（JSON を自動抽出）',
+    aiReplyPh: 'ChatGPT / Gemini / Claude / DeepSeek などの返答をそのままここに貼り付け...',
+    btnExtractJson: '⚡ JSON 自動抽出＆プレビュー', btnSaveAiDash: '💾 新規ダッシュボード保存',
+    aiExtractedPh: '抽出された標準 JSON がここに表示されます...',
+    aiPyH1: '① 作りたい Python ライブアニメ・ゲームを説明（456×720 描画プロトコルを自動添付）',
+    chipRain: '🌧 マトリクスコード雨', chipShooter: '🚀 弾幕シューティング', chipOrbit: '🪐 太陽系軌道アニメ', chipTetris: '🧱 ネオンテトリス', chipWave: '✨ 量子粒子ウェーブ',
+    aiPyPh: '例：ネオン花火と夜景のリアルタイムアニメーション、OK キーで大型花火を打ち上げ...',
+    btnCopyPyPrompt: '📋 Python 描画用プロンプトをコピー',
+    aiPyH2: '② Python コードエディタ（AI 返答から自動抽出・30FPS ホットロード）',
+    btnNewPy: '＋ 新規', pyAppIdPh: 'アプリID (例: star_field)', pyDashNamePh: 'タイトル (例: PY 星空)',
+    lblAutoDash: 'ダッシュボード自動作成', btnHotLoadPy: '⚡ ホットロード＆ライブ再生',
+    pyEditorPh: 'AI の返答（```python ... ``` を含む）または Python コードを貼り付け...',
+    pyEditorHint: 'Tab/Shift+Tab 4スペース · 括弧自動補完 · Ctrl+Z/Y 履歴 · Ctrl+S ホットロード',
+    aiPyH3: '③ 読み込み済みの Python ライブ描画アプリ（クリックで 30FPS プレビュー）',
+    procTitle: n => 'TOP ' + n + ' CPU'
   },
   en: {
     tabSlots: '📱 Key Slots (1–0)', tabAi: '🤖 AI Studio', tabConfig: '⚙ Settings & Macros', tabLayout: '🎨 JSON Editor',
     refresh: '↻ Reload All', procBarOn: '📊 Proc Bars: ON', procBarOff: '📊 Proc Bars: OFF',
     cycleOn: '⏸ Auto Cycle: ON', cycleOff: '▶ Auto Cycle: OFF', res: '480 × 854 LIVE MIRROR',
     aiDash: '📊 AI Dashboard Designer (JSON)', aiCanvas: '🎮 AI Live Animation / Game (Python)',
-    keyPrefix: 'Key', procTitle: n => 'TOP ' + n + ' CPU PROCS'
+    keyPrefix: 'Key', previewBtn: '👁 Preview', previewLbl: 'Preview', streamLbl: 'LIVE STREAM', loadBtn: '✎ Load', testBtn: '▶ Test',
+    online: '● ONLINE', offline: '○ OFFLINE', serverOs: 'Server OS: ', sameAsWin: 'Linux: Same',
+    tallExpand: '⤢ Taller Editor', tallRestore: '⤡ Normal Height',
+    slotsHint: 'Assign dashboards to phone keys 1–9 / 0. Selecting previews immediately; saving syncs live to your phone:',
+    btnSaveSlots: '💾 Save Key Slots & Sync',
+    lblCity: 'Weather City (leave blank for IP auto-locate, e.g. Tokyo / London)', phCity: 'Auto-detect',
+    lblPort: 'Server Port (restart server after changing)', btnSaveConfig: '💾 Save Settings',
+    macroHint: 'Macro bindings (auto-selects Windows or Linux target per OS, hot-reloads on save)',
+    btnUndo: '↶ Undo', btnRedo: '↷ Redo', btnFormatJson: '✨ Format JSON', btnSaveDash: '💾 Save & Hot-Reload',
+    jsonEditorHint: 'Autocomplete (Alt+/) · Tab Indent · Ctrl+Z/Y Undo/Redo · Ctrl+S Save',
+    aiDashH1: '① Describe your dashboard (full JSON schema & widget list auto-appended)',
+    chipMusic: '🎵 Cyber Music Clock', chipMatrix: '💻 Matrix Terminal', chipWeather: '🌤 Retro Weather', chipGaming: '🎮 Gaming HUD',
+    aiDashPh: 'e.g. Minimal dark desktop clock + weather + GPU temp dashboard with bold numbers...',
+    btnCopyDashPrompt: '📋 Copy Full Prompt for AI', btnTogglePrompt: '👁 Show/Hide Full Prompt',
+    aiDashH2: '② Paste full AI reply (JSON is extracted automatically)',
+    aiReplyPh: 'Paste the full response from ChatGPT / Gemini / Claude / DeepSeek here...',
+    btnExtractJson: '⚡ Extract JSON & Preview', btnSaveAiDash: '💾 Save New Dashboard',
+    aiExtractedPh: 'Extracted JSON will appear here (editable before saving)...',
+    aiPyH1: '① Describe a Python live animation or game (456×720 vector protocol auto-appended)',
+    chipRain: '🌧 Matrix Rain', chipShooter: '🚀 Space Shooter', chipOrbit: '🪐 Solar Orbit', chipTetris: '🧱 Neon Tetris', chipWave: '✨ Particle Wave',
+    aiPyPh: 'e.g. Cyberpunk neon fireworks over a city skyline, press OK to launch a giant burst...',
+    btnCopyPyPrompt: '📋 Copy Python Canvas Prompt for AI',
+    aiPyH2: '② Python Code Editor (auto-extracts ```python``` blocks & hot-loads at 30FPS)',
+    btnNewPy: '＋ New', pyAppIdPh: 'App ID (e.g. star_field)', pyDashNamePh: 'Title (e.g. PY Stars)',
+    lblAutoDash: 'Auto-create dashboard', btnHotLoadPy: '⚡ Hot-Load & Live Preview',
+    pyEditorPh: 'Paste the full AI reply (with ```python ... ```) or raw Python code here...',
+    pyEditorHint: 'Tab/Shift+Tab 4-space · Auto-pair · Ctrl+Z/Y Undo/Redo · Ctrl+S Hot-Load',
+    aiPyH3: '③ Loaded Python Live Canvas Apps (click to stream live at 30FPS)',
+    procTitle: n => 'TOP ' + n + ' CPU PROCS'
   }
 };
 function uiT(k) { return (UI_DICT[uiLang] && UI_DICT[uiLang][k]) || UI_DICT.en[k] || k; }
@@ -785,8 +869,14 @@ function applyUiLang() {
   setTxt('btnAutoCycle', autoCycle ? uiT('cycleOn') : uiT('cycleOff'));
   setTxt('btnAiModeDash', uiT('aiDash'));
   setTxt('btnAiModeCanvas', uiT('aiCanvas'));
-  renderPagePills();
-  renderSlotEditor();
+  const pyWrap = document.getElementById('pyEditorWrap');
+  setTxt('btnPyTall', (pyWrap && pyWrap.classList.contains('tall')) ? uiT('tallRestore') : uiT('tallExpand'));
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = uiT(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = uiT(el.dataset.i18nPh); });
+  if (typeof renderPagePills === 'function') renderPagePills();
+  if (typeof renderSlotList === 'function') renderSlotList();
+  if (typeof renderMacroList === 'function' && configData) renderMacroList();
+  if (typeof renderCanvasAppList === 'function') renderCanvasAppList();
   const sel = document.getElementById('dashSelect');
   if (sel && dashFiles.length) {
     const cur = sel.value;
@@ -799,7 +889,10 @@ function applyUiLang() {
     });
     if (cur) sel.value = cur;
   }
-  drawPreview();
+  if (previewOverrideSpec && previewOverrideSpec.name) {
+    previewOverrideTitle = uiT('previewLbl') + ' · ' + resolveI18n(previewOverrideSpec.name);
+  }
+  if (typeof drawPreview === 'function') drawPreview();
 }
 function setUiLang(lang) {
   uiLang = lang;
@@ -925,7 +1018,7 @@ async function pollState() {
     stateData = st;
     const v = st.vars || {};
     const badge = document.getElementById('connBadge');
-    badge.textContent = '● 在线 · ' + (v.host || 'PC') + ' · ' + (v.ip || '');
+    badge.textContent = uiT('online') + ' · ' + (v.host || 'PC') + ' · ' + (v.ip || '');
     badge.className = 'badge';
     if (st.media_has_art && st.media_art_ver !== lastArtVer) {
       lastArtVer = st.media_art_ver;
@@ -936,7 +1029,7 @@ async function pollState() {
     drawPreview();
   } catch (e) {
     const badge = document.getElementById('connBadge');
-    badge.textContent = '○ 连接断开';
+    badge.textContent = uiT('offline');
     badge.className = 'badge offline';
   }
 }
@@ -947,7 +1040,7 @@ async function loadConfig() {
   configData = res.config || { weather_city: '', port: 5789, keys: {} };
   document.getElementById('cfgCity').value = configData.weather_city || '';
   document.getElementById('cfgPort').value = configData.port || 5789;
-  document.getElementById('platformHint').textContent = '当前服务端系统: ' + (res.platform || 'unknown');
+  document.getElementById('platformHint').textContent = uiT('serverOs') + (res.platform || 'unknown');
   renderMacroList();
 }
 
@@ -966,9 +1059,9 @@ function renderMacroList() {
       <input class="m-label" value="${esc(cfg.label || '')}" placeholder="标签">
       <select class="m-type">${TYPES.map(t => `<option value="${t}" ${cfg.type===t?'selected':''}>Win:${t}</option>`).join('')}</select>
       <input class="m-target" value="${esc(cfg.target || '')}" placeholder="Windows 目标">
-      <select class="m-ltype"><option value="">Linux:同上</option>${TYPES.map(t => `<option value="${t}" ${cfg.linux_type===t?'selected':''}>Lin:${t}</option>`).join('')}</select>
-      <input class="m-ltarget" value="${esc(cfg.linux_target || '')}" placeholder="Linux 目标 (可选)">
-      <button class="btn sm primary" onclick="testMacro('${k}')">▶ 测试</button>
+      <select class="m-ltype"><option value="">${esc(uiT('sameAsWin'))}</option>${TYPES.map(t => `<option value="${t}" ${cfg.linux_type===t?'selected':''}>Lin:${t}</option>`).join('')}</select>
+      <input class="m-ltarget" value="${esc(cfg.linux_target || '')}" placeholder="Linux target (optional)">
+      <button class="btn sm primary" onclick="testMacro('${k}')">${esc(uiT('testBtn'))}</button>
     `;
     list.appendChild(card);
   });
@@ -1268,16 +1361,16 @@ function renderSlotList() {
   if (!box) return;
   box.innerHTML = '';
   for (let i = 0; i < 10; i++) {
-    const keyLbl = (i === 9) ? '按键 0' : ('按键 ' + (i + 1));
+    const keyLbl = (i === 9) ? (uiT('keyPrefix') + ' 0') : (uiT('keyPrefix') + ' ' + (i + 1));
     const curFile = slotFiles[i] || (dashFiles[i] ? dashFiles[i].file : '');
     const card = document.createElement('div');
     card.className = 'slot-card';
     card.innerHTML = `
-      <div class="macro-key">${keyLbl}</div>
+      <div class="macro-key">${esc(keyLbl)}</div>
       <select class="slot-sel" data-idx="${i}" onchange="onSlotDropdownChange(${i}, this.value)">
         ${dashFiles.map(f => `<option value="${esc(f.file)}" ${f.file===curFile?'selected':''}>${esc(resolveI18n(f.name))} (${esc(f.file)})</option>`).join('')}
       </select>
-      <button class="btn sm primary" onclick="previewDashboardFile(document.querySelector('.slot-sel[data-idx=&quot;${i}&quot;]').value, '${keyLbl}')">👁 预览</button>
+      <button class="btn sm primary" onclick="previewDashboardFile(document.querySelector('.slot-sel[data-idx=&quot;${i}&quot;]').value, '${esc(keyLbl)}')">${esc(uiT('previewBtn'))}</button>
     `;
     box.appendChild(card);
   }
@@ -1285,8 +1378,8 @@ function renderSlotList() {
 
 async function onSlotDropdownChange(idx, file) {
   slotFiles[idx] = file;
-  const keyLbl = (idx === 9) ? '按键 0' : ('按键 ' + (idx + 1));
-  await previewDashboardFile(file, keyLbl + ' · 预览');
+  const keyLbl = (idx === 9) ? (uiT('keyPrefix') + ' 0') : (uiT('keyPrefix') + ' ' + (idx + 1));
+  await previewDashboardFile(file, keyLbl + ' · ' + uiT('previewLbl'));
 }
 
 async function previewDashboardFile(file, prefix) {
@@ -2646,8 +2739,8 @@ function renderCanvasAppList() {
     wrap.style.cssText = 'display:flex;align-items:center;gap:6px;background:#0a1222;border:1px solid #233352;border-radius:8px;padding:6px 10px;';
     wrap.innerHTML =
       '<span style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:' + (a.builtin ? 'var(--cyan)' : 'var(--green)') + ';font-weight:700;">' + escHtml(a.app) + '</span>' +
-      '<button class="btn sm primary" onclick="previewCanvasApp(\'' + escHtml(a.app) + '\')">▶ 预览</button>' +
-      (a.builtin ? '' : '<button class="btn sm" onclick="editCanvasAppCode(\'' + escHtml(a.app) + '\')">✎ 载入</button><button class="btn sm" style="color:var(--red);" onclick="deleteCanvasApp(\'' + escHtml(a.app) + '\')">✕</button>');
+      '<button class="btn sm primary" onclick="previewCanvasApp(\'' + escHtml(a.app) + '\')">' + escHtml(uiT('previewBtn')) + '</button>' +
+      (a.builtin ? '' : '<button class="btn sm" onclick="editCanvasAppCode(\'' + escHtml(a.app) + '\')">' + escHtml(uiT('loadBtn')) + '</button><button class="btn sm" style="color:var(--red);" onclick="deleteCanvasApp(\'' + escHtml(a.app) + '\')">✕</button>');
     box.appendChild(wrap);
   });
 }
@@ -2668,7 +2761,7 @@ function previewCanvasApp(appName, title) {
       { type: 'remote_canvas', x: 12, y: 74, w: 456, h: 720, app: appName, fps: 30 }
     ]
   };
-  previewOverrideTitle = '实时推流 · ' + appName;
+  previewOverrideTitle = uiT('streamLbl') + ' · ' + appName;
   renderPagePills();
   drawPreview();
 }
@@ -2894,7 +2987,7 @@ function togglePyEditorHeight() {
   const wrap = document.getElementById('pyEditorWrap');
   const btn = document.getElementById('btnPyTall');
   const tall = wrap.classList.toggle('tall');
-  btn.textContent = tall ? '⤡ 还原高度' : '⤢ 加高编辑区';
+  btn.textContent = tall ? uiT('tallRestore') : uiT('tallExpand');
 }
 
 pyTa.addEventListener('scroll', () => {
