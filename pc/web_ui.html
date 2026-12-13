@@ -1159,7 +1159,7 @@ function updateSuggestedAiFilename() {
 
 function buildFullAiPrompt(userIdea) {
   const idea = (userIdea || '').trim() || '请帮我设计一个美观、信息清晰、现代赛博暗色风格的桌面副屏仪表盘。';
-  return `你是一位精通 480×854 竖屏赛博桌面副屏（KY-42C Desk）UI 设计的专家。请严格按照以下声明式 JSON 规范，根据我的需求设计一套全新的仪表盘布局。
+  return `你是一位精通 480×854 竖屏赛博桌面副屏（PocketDesk）UI 设计的专家。请严格按照以下声明式 JSON 规范，根据我的需求设计一套全新的、支持中/日/英三语实时切换的仪表盘布局。
 
 【用户设计需求】
 ${idea}
@@ -1169,15 +1169,23 @@ ${idea}
 - 有效内容区域：x 范围 12 ~ 468，y 范围 10 ~ 802（底部 y=810~854 为系统 1–0 页码栏，绝对不要覆盖）。
 - 所有卡片与文字禁止超出边界、禁止相互遮挡；配色需高对比度、美观现代。
 
+【多语言规范（重要：支持中/日/英实时切换）】
+- 顶层 "name" 必须使用三语对象格式：{"zh": "中文名称", "ja": "日本語名", "en": "English Name"}。
+- 任何包含自然语言标题、标签或操作提示的 text 组件，其 "text" 字段也必须使用三语对象格式，例如：
+  "text": {"zh": "实时网络流量", "ja": "リアルタイム通信量", "en": "LIVE NETWORK"}
+  或带变量模板：
+  "text": {"zh": "体感 {w_feels}° · 湿度 {w_hum}", "ja": "体感 {w_feels}° · 湿度 {w_hum}", "en": "Feels {w_feels}° · Hum {w_hum}"}
+- 纯数字/通用缩写变量（如 "{time_hm}"、"CPU {cpu_pct_s}"、"{fps_str} FPS"）可以直接用普通字符串。
+
 【顶层 JSON 结构】
 {
-  "name": "仪表盘中文或英文名称",
+  "name": { "zh": "仪表盘中文名", "ja": "日本語名", "en": "English Name" },
   "background": "#060910",
   "eq_stream": false,      // 若使用 spectrum 或 album_art 或歌词，设为 true
   "astur_track": false,    // 若使用 astur_map 或 app_icon，设为 true
   "arcade_demo": false,    // 若使用本地 arcade_demo，设为 true
   "canvas_stream": "",     // 若使用 Python 长连接绘图 remote_canvas，填对应 app 名 (如 py_breakout / py_snake)
-  "widgets": [ ... ]       // 按绘制先后顺序（Z-order）排列；任意组件可加 "refresh_ms": 毫秒数 独立控制刷新频率
+  "widgets": [ ... ]       // 按绘制先后顺序（Z-order）排列；任意动态组件建议加 "refresh_ms": 毫秒数（如 400/800/1000/2500/10000/30000）
 }
 
 【全部可用的 Widget 组件类型及字段】
@@ -2642,7 +2650,7 @@ function setCanvasAiIdea(appId, dashName, idea) {
 
 function buildFullCanvasAiPrompt(userIdea) {
   const idea = (userIdea || '').trim() || '编写一个炫酷的赛博朋克风格实时粒子动画或小游戏演示。';
-  return `你是一位精通 Python 实时动画与小游戏开发的专家。请为 KY-42C Desk 桌面副屏的「Python 长连接矢量绘图引擎 (remote_canvas)」编写一个完整的、可直接动态热加载运行的 Python 程序。
+  return `你是一位精通 Python 实时动画与小游戏开发的专家。请为 PocketDesk 桌面副屏的「Python 长连接矢量绘图引擎 (remote_canvas)」编写一个完整的、可直接动态热加载运行的 Python 程序。
 
 【用户创意需求】
 ${idea}
@@ -2664,10 +2672,10 @@ ${idea}
 - ["l", x1, y1, x2, y2, width, "#BF5AF2"]        // 线段
 - ["t", x, y, size, "#F4F7FF", "L|C|R", "文本"]   // 文字（align: "L"左/"C"中/"R"右，y 为基线）
 
-【性能与视觉要求】
+【性能、视觉与多语言友好要求】
 - 所有颜色必须是标准 6 位十六进制字符串（如 "#00E5FF", "#30D158", "#FFD60A", "#FF9F0A", "#FF375F", "#BF5AF2", "#F4F7FF"），不要使用 rgba() 或透明度后缀。
 - 每帧指令数量控制在 30 ~ 180 条以内，数值尽量 round(..., 1) 以保持 30 FPS 丝滑流畅。
-- 深色赛博霓虹高对比度配色，画面饱满、节奏流畅，顶部可放精简 HUD（分数/状态/标题）。
+- 深色赛博霓虹高对比度配色，画面饱满、节奏流畅，顶部可放精简 HUD（请使用简洁通用的英文缩写/符号，如 SCORE / BEST / LV / AI / MANUAL / 30FPS / F1·F2·OK，确保中/日/英三语用户都能无障碍阅读）。
 
 【输出要求】
 请只输出完整可运行的 Python 代码，并包裹在 \`\`\`python 代码块中。`;
