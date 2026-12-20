@@ -7,9 +7,9 @@ import re
 from typing import Callable
 
 from imgui_bundle import imgui
+from imgui_kit import hex_to_vec4, u32
 
 from .i18n import resolve_i18n, tr
-from .theme import hex_to_u32
 
 VW = 480.0
 VH = 854.0
@@ -45,7 +45,7 @@ class PreviewRenderer:
         key = (hex_col or "#00E5FF", round(alpha, 3))
         val = self._color_cache.get(key)
         if val is None:
-            val = hex_to_u32(key[0], key[1])
+            val = u32(hex_to_vec4(key[0], key[1]))
             self._color_cache[key] = val
         return val
 

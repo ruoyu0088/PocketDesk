@@ -42,7 +42,7 @@ pip install -r pc/requirements.txt
 # Option A: Headless PC Server + Web Studio (http://127.0.0.1:5789/)
 python pc/desk_server.py
 
-# Option B: Native Desktop Studio App (Dear ImGui / imgui-bundle, with embedded server)
+# Option B: Native Frameless Desktop Studio App (imgui-kit / imgui-bundle, with embedded server)
 python pc/pocketdesk_app.py
 ```
 *(For USB connection instead of Wi-Fi, run `adb reverse tcp:5789 tcp:5789`.)*

@@ -8,3 +8,4 @@ Pillow>=10.0.0
 # winrt-Windows.Storage.Streams>=2.0.0
 # Optional for native Desktop Studio GUI (pc/pocketdesk_app.py):
 # imgui-bundle>=1.93.0
+# imgui-kit>=0.7.1
