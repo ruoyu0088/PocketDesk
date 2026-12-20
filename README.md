@@ -36,10 +36,14 @@ Download `PocketDesk.apk` from [GitHub Releases](https://github.com/ruoyu0088/Po
 adb install -r PocketDesk.apk
 ```
 
-### 2. Run PC Server (Windows / Linux)
+### 2. Run PC Server or Native Desktop Studio (Windows / Linux)
 ```bash
 pip install -r pc/requirements.txt
+# Option A: Headless PC Server + Web Studio (http://127.0.0.1:5789/)
 python pc/desk_server.py
+
+# Option B: Native Desktop Studio App (Dear ImGui / imgui-bundle, with embedded server)
+python pc/pocketdesk_app.py
 ```
 *(For USB connection instead of Wi-Fi, run `adb reverse tcp:5789 tcp:5789`.)*
 
@@ -65,6 +69,8 @@ PocketDesk/
 │   └── build.ps1             # Fast zero-Gradle CLI APK build script
 ├── pc/                       # Cross-platform Windows / Linux telemetry & stream server
 │   ├── desk_server.py        # HTTP/UDP server, hot-reload layouts, macros, streams
+│   ├── pocketdesk_app.py     # Native Desktop Studio launcher (Dear ImGui / imgui-bundle)
+│   ├── imgui_app/            # Native ImGui Studio UI, GPU preview renderer & font/theme manager
 │   ├── canvas_games.py       # 30FPS Python vector games + dynamic plugin hot-loader
 │   ├── web_ui.html           # Web Studio (preview, JSON/Python editors, AI Studio)
 │   ├── dashboards/           # 17 trilingual declarative dashboard JSONs
