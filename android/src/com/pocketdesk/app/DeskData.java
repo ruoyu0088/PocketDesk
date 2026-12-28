@@ -11,6 +11,8 @@ import java.util.Map;
 
 public class DeskData {
     public String layoutVer = "";
+    public int remotePage = 0;
+    public int remotePageSeq = 0;
     public Map<String, String> vars = new HashMap<String, String>();
     public Map<String, Double> nums = new HashMap<String, Double>();
     public Map<String, int[]> arrays = new HashMap<String, int[]>();
@@ -108,6 +110,8 @@ public class DeskData {
         JSONObject j = new JSONObject(raw);
         DeskData d = new DeskData();
         d.layoutVer = j.optString("layout_ver", "");
+        d.remotePage = j.optInt("remote_page", 0);
+        d.remotePageSeq = j.optInt("remote_page_seq", 0);
 
         JSONObject vo = j.optJSONObject("vars");
         if (vo != null) {

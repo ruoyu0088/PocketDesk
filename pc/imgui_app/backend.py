@@ -99,6 +99,10 @@ class PocketDeskBackend:
         except Exception:
             return False
 
+    def set_phone_page(self, target) -> tuple[int, int]:
+        """Request connected phone client(s) to switch page (1..10, '0'->10, 'next', 'prev')."""
+        return self.telemetry.request_phone_page(target)
+
     # --- Layouts & Dashboard Files ---
 
     def get_layouts_payload(self) -> dict:

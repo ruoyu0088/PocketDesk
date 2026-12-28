@@ -808,6 +808,8 @@ class DeskTelemetry:
         }
         self._active_page = 1
         self._last_client_ts = 0.0
+        self._remote_page = 0
+        self._remote_page_seq = 0
         self._last_full_req = 0.0
 
         self._gpu = self._nvml.read()
@@ -1279,13 +1281,41 @@ class DeskTelemetry:
             eq, eq_peaks = [4] * 20, [4] * 20
         return {"eq": eq, "peaks": eq_peaks}
 
+    def request_phone_page(self, target) -> tuple[int, int]:
+        """Request connected phone client(s) to switch to a target page (1..N, '0'->10, 'next', 'prev')."""
+        pages = self.layouts.get_payload().get("pages") or []
+        max_p = max(1, min(10, len(pages) or 10))
+        with self._lock:
+            cur = self._active_page if 1 <= self._active_page <= max_p else 1
+            raw = str(target).strip().lower()
+            if raw in ("next", "+1", "right"):
+                page = (cur % max_p) + 1
+            elif raw in ("prev", "previous", "-1", "left"):
+                page = max_p if cur <= 1 else (cur - 1)
+            elif raw == "0":
+                page = min(10, max_p)
+            else:
+                try:
+                    n = int(raw)
+                    page = min(10, max_p) if n == 0 else max(1, min(max_p, n))
+                except Exception:
+                    return 0, self._remote_page_seq
+            self._remote_page = page
+            self._remote_page_seq += 1
+            self._active_page = page
+            return self._remote_page, self._remote_page_seq
+
     def get_snapshot(self, page: int = 1, full_mode: bool = False) -> dict:
         if full_mode:
             self._last_full_req = time.monotonic()
         with self._lock:
             full = dict(self._snapshot)
+            remote_page = self._remote_page
+            remote_page_seq = self._remote_page_seq
         if not full:
             return full
+        full["remote_page"] = remote_page
+        full["remote_page_seq"] = remote_page_seq
         # On-demand live Astur refresh for instant window-switch responsiveness (~200ms)
         needs_astur = full_mode or self.layouts.page_needs_astur(page)
         if needs_astur and self._astur:
@@ -1310,6 +1340,8 @@ class DeskTelemetry:
         wtypes = self.layouts.page_widget_types(page)
         out = {
             "layout_ver": full.get("layout_ver", ""),
+            "remote_page": remote_page,
+            "remote_page_seq": remote_page_seq,
             "vars": full.get("vars", {}),
             "nums": full.get("nums", {}),
             "macros": full.get("macros", {}),
@@ -1694,6 +1726,20 @@ def make_handler(telemetry: DeskTelemetry, macros: MacroManager, layouts: Layout
                     action = str(data.get("action", "")).strip().lower()
                     ok = canvas_hub.handle_input(app, action)
                     self._send_json(200, {"ok": ok, "app": app, "action": action})
+                except Exception as e:
+                    self._send_json(400, {"ok": False, "msg": str(e)})
+            elif parsed.path == "/api/phone_page":
+                try:
+                    n = int(self.headers.get("Content-Length", "0"))
+                    body = self.rfile.read(n).decode("utf-8", errors="ignore")
+                    data = json.loads(body) if body else {}
+                    target = data.get("page", "")
+                    page, seq = telemetry.request_phone_page(target)
+                    if page > 0:
+                        print(f"[PHONE] Remote switch page -> {page} (seq={seq})", flush=True)
+                        self._send_json(200, {"ok": True, "page": page, "seq": seq})
+                    else:
+                        self._send_json(400, {"ok": False, "msg": f"Invalid page: {target}"})
                 except Exception as e:
                     self._send_json(400, {"ok": False, "msg": str(e)})
             elif parsed.path == "/api/macro":

@@ -775,6 +775,16 @@ public class MainActivity extends Activity implements DeskClient.Listener, DeskV
     }
 
     @Override
+    public void onRemotePage(final int page) {
+        ui.post(new Runnable() {
+            @Override
+            public void run() {
+                switchPage(page);
+            }
+        });
+    }
+
+    @Override
     public void onEq(final int[] eq, final int[] peaks) {
         ui.post(new Runnable() {
             @Override

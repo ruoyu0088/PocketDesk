@@ -31,6 +31,7 @@ public class DeskClient {
         void onData(DeskData data, Bitmap albumArt, String endpoint, int latencyMs);
         void onEq(int[] eq, int[] peaks);
         void onCanvasFrame(String app, JSONArray cmds);
+        void onRemotePage(int page);
         void onStatus(boolean connected, String statusText, String endpoint);
     }
 
@@ -59,6 +60,7 @@ public class DeskClient {
     private volatile boolean forceRediscover = false;
 
     private String cachedLayoutVer = "";
+    private int lastRemotePageSeq = -1;
     private int cachedArtVer = -1;
     private Bitmap cachedArt = null;
     private final ConcurrentHashMap<String, Bitmap> appIcons = new ConcurrentHashMap<String, Bitmap>();
@@ -264,6 +266,14 @@ public class DeskClient {
 
                 failCount = 0;
                 listener.onData(data, cachedArt, getActiveEndpoint(), latency);
+                if (lastRemotePageSeq < 0) {
+                    lastRemotePageSeq = data.remotePageSeq;
+                } else if (data.remotePageSeq != lastRemotePageSeq) {
+                    lastRemotePageSeq = data.remotePageSeq;
+                    if (data.remotePage >= 1 && data.remotePage <= 10) {
+                        listener.onRemotePage(data.remotePage);
+                    }
+                }
                 if (immediatePoll) {
                     immediatePoll = false;
                 } else {

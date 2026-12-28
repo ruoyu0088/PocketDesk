@@ -413,6 +413,37 @@ class PocketDeskDesktopApp(DesktopApp):
                 category="导航 / Navigation",
                 keywords="tab json editor layout code 编辑 布局 代码",
             ),
+            # Phone Remote Page Control (External Command Bus + Ctrl+K)
+            CommandItem(
+                "phone.page.goto",
+                "切换手机页面 (1-9 / 0 / next / prev) / Switch Phone Page (1-9 / 0 / next / prev)",
+                self._cmd_phone_page_arg,
+                category="手机控制 / Phone Control",
+                keywords="phone remote switch page slot next prev 手机 遥控 切换 页面 翻页",
+                ask_args=True,
+                args_hint="1-9, 0, next, prev",
+            ),
+            CommandItem(
+                "phone.page.next",
+                "手机下一页 / Next Phone Page",
+                lambda: self._switch_phone_page("next"),
+                category="手机控制 / Phone Control",
+                keywords="phone next page right forward 手机 下一页 翻页",
+            ),
+            CommandItem(
+                "phone.page.prev",
+                "手机上一页 / Previous Phone Page",
+                lambda: self._switch_phone_page("prev"),
+                category="手机控制 / Phone Control",
+                keywords="phone prev previous page left back 手机 上一页 翻页",
+            ),
+            CommandItem(
+                "phone.page.sync_current",
+                "将当前预览页同步到手机 / Push Current Preview Page to Phone",
+                lambda: self._switch_phone_page(self.current_page),
+                category="手机控制 / Phone Control",
+                keywords="phone sync push current preview page 手机 同步 推送 当前 页面",
+            ),
             # Preview & Page Switching
             CommandItem(
                 "page.goto",
@@ -571,7 +602,10 @@ class PocketDeskDesktopApp(DesktopApp):
             ),
         ]
 
-        # Dynamic slot shortcuts (Keys 1..9, 0)
+        def _bind0(fn, *args):
+            return lambda: fn(*args)
+
+        # Dynamic slot shortcuts (Keys 1..9, 0) — both PC Preview & Phone Remote Switch
         for idx, spec in enumerate(self.layouts[:10]):
             page_num = idx + 1
             key_lbl = "0" if page_num == 10 else str(page_num)
@@ -580,9 +614,18 @@ class PocketDeskDesktopApp(DesktopApp):
             bi_name = name_zh if name_zh == name_en else f"{name_zh} / {name_en}"
             cmds.append(
                 CommandItem(
+                    f"phone.page.slot.{key_lbl}",
+                    f"切换手机到按键 [{key_lbl}]：{bi_name} / Switch Phone to Slot [{key_lbl}]",
+                    _bind0(self._switch_phone_page, page_num),
+                    category="手机控制 / Phone Control",
+                    keywords=f"phone remote slot key page {key_lbl} {name_zh} {name_en} 手机 切换 按键 页面",
+                )
+            )
+            cmds.append(
+                CommandItem(
                     f"page.slot.{key_lbl}",
                     f"预览按键 [{key_lbl}]：{bi_name} / Preview Slot [{key_lbl}]",
-                    lambda p=page_num: self._select_page(p),
+                    _bind0(self._select_page, page_num),
                     category="预览 / Preview",
                     keywords=f"slot key page {key_lbl} {name_zh} {name_en} 按键 预览 仪表盘",
                 )
@@ -597,7 +640,7 @@ class PocketDeskDesktopApp(DesktopApp):
                 CommandItem(
                     f"canvas.stream.{app_name}",
                     f"运行实时画布：{app_name} / Stream Live Canvas: {app_name}",
-                    lambda a=app_name: self._preview_canvas_app(a),
+                    _bind0(self._preview_canvas_app, app_name),
                     category="画布 / Live Canvas",
                     keywords=f"canvas stream python game live {app_name} 画布 实时 动画 游戏",
                 )
@@ -613,7 +656,7 @@ class PocketDeskDesktopApp(DesktopApp):
                 CommandItem(
                     f"macro.run.{k}",
                     f"执行宏 [{k}]：{lbl} / Run Macro [{k}]: {lbl}",
-                    lambda key=k: self._execute_macro_with_toast(key),
+                    _bind0(self._execute_macro_with_toast, k),
                     category="快捷键宏 / Macros",
                     keywords=f"macro key {k} {lbl} {m.get('target', '')} 宏 快捷键 执行",
                 )
@@ -628,6 +671,24 @@ class PocketDeskDesktopApp(DesktopApp):
             return
         self.preview_override_spec = None
         self.current_page = max(1, min(len(self.layouts), int(page_num)))
+
+    def _switch_phone_page(self, target) -> None:
+        page, seq = self.backend.set_phone_page(target)
+        if page <= 0:
+            self.toast(f"无效页码 / Invalid phone page: {target}", "warn")
+            return
+        self._select_page(page)
+        key_lbl = "0" if page == 10 else str(page)
+        spec = self.layouts[page - 1] if 1 <= page <= len(self.layouts) else None
+        name = resolve_i18n(spec.get("name"), self.get_ui_language()) if spec else ""
+        self.toast(f"手机切页 / Phone -> [{key_lbl}] {name} (#{seq})", "ok")
+
+    def _cmd_phone_page_arg(self, ctx: CommandContext) -> None:
+        raw = (ctx.args or "").strip()
+        if not raw:
+            self.toast("请提供页码 1-9 / 0 / next / prev / Specify 1-9, 0, next, or prev", "warn")
+            return
+        self._switch_phone_page(raw)
 
     def _execute_macro_with_toast(self, key: str) -> None:
         ok, _lbl, msg = self.backend.execute_macro(key)
