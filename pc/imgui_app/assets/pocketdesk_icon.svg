@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1325"/>
+      <stop offset="100%" stop-color="#14233F"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="55%" stop-color="#BF5AF2"/>
+      <stop offset="100%" stop-color="#FF375F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Rounded App Tile -->
+  <rect x="10" y="10" width="236" height="236" rx="52" fill="url(#bg)" stroke="#26406E" stroke-width="6"/>
+
+  <!-- Inner PocketDesk Vertical Screen Bezel -->
+  <rect x="52" y="28" width="152" height="200" rx="22" fill="#060A13" stroke="url(#accent)" stroke-width="5"/>
+
+  <!-- Top Header Strip -->
+  <rect x="66" y="42" width="124" height="24" rx="7" fill="#10192D" stroke="#223558" stroke-width="2"/>
+  <circle cx="80" cy="54" r="5" fill="#30D158"/>
+  <rect x="92" y="50" width="44" height="8" rx="4" fill="#00E5FF"/>
+  <rect x="150" y="50" width="28" height="8" rx="4" fill="#8B9BB8"/>
+
+  <!-- Middle Left: Ring Gauge -->
+  <rect x="66" y="76" width="58" height="62" rx="10" fill="#10192D" stroke="#223558" stroke-width="2"/>
+  <circle cx="95" cy="107" r="18" fill="none" stroke="#1E2C47" stroke-width="7"/>
+  <path d="M 95 89 A 18 18 0 1 1 78.5 114.2" fill="none" stroke="#00E5FF" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Middle Right: Spectrum / Core Bars -->
+  <rect x="132" y="76" width="58" height="62" rx="10" fill="#10192D" stroke="#223558" stroke-width="2"/>
+  <rect x="141" y="108" width="8" height="22" rx="3" fill="#00E5FF"/>
+  <rect x="153" y="96" width="8" height="34" rx="3" fill="#30D158"/>
+  <rect x="165" y="88" width="8" height="42" rx="3" fill="#FFD60A"/>
+  <rect x="177" y="100" width="8" height="30" rx="3" fill="#FF375F"/>
+
+  <!-- Sparkline Card -->
+  <rect x="66" y="146" width="124" height="40" rx="10" fill="#10192D" stroke="#223558" stroke-width="2"/>
+  <polyline points="75,176 92,166 108,172 126,155 144,164 162,152 181,160"
+            fill="none" stroke="url(#wave)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bottom 4 Key-Slot Pills -->
+  <rect x="66" y="196" width="26" height="18" rx="5" fill="#00E5FF"/>
+  <rect x="98" y="196" width="26" height="18" rx="5" fill="#16233B" stroke="#30D158" stroke-width="2.5"/>
+  <rect x="130" y="196" width="26" height="18" rx="5" fill="#16233B" stroke="#BF5AF2" stroke-width="2.5"/>
+  <rect x="162" y="196" width="28" height="18" rx="5" fill="#16233B" stroke="#FF9F0A" stroke-width="2.5"/>
+</svg>

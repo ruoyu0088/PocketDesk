@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+import sys
 import time
 import webbrowser
 
@@ -10,6 +12,9 @@ from imgui_bundle import imgui
 from imgui_kit import (
     Card,
     CodeEditor,
+    CommandContext,
+    CommandItem,
+    CommandPalette,
     DesktopApp,
     FormGrid,
     IconButton,
@@ -26,6 +31,7 @@ from imgui_kit import (
     copy_text,
     danger_button,
     hex_to_vec4,
+    list_themes,
     success_button,
     u32,
 )
@@ -47,17 +53,25 @@ MACRO_TYPES = ["app", "url", "cmd", "media", "hotkey"]
 LANG_CODES = ["zh", "ja", "en"]
 LANG_LABELS = ["中文", "日本語", "EN"]
 
+ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+ICON_PNG_PATH = ASSETS_DIR / "pocketdesk_icon.png"
+ICON_ICO_PATH = ASSETS_DIR / "pocketdesk_icon.ico"
+PC_DIR = Path(__file__).resolve().parent.parent
+LAUNCHER_PATH = PC_DIR / "pocketdesk_app.py"
+
 
 class PocketDeskDesktopApp(DesktopApp):
     """Frameless Win11 desktop studio for PocketDesk powered by imgui-kit."""
 
-    def __init__(self, start_server: bool = True) -> None:
+    def __init__(self, start_server: bool = True, expose_external_commands: bool = True) -> None:
         super().__init__(
             app_id="PocketDesk.DesktopStudio",
             title="PocketDesk",
             window_title="PocketDesk Studio",
             size=(1340, 860),
             min_size=(960, 640),
+            icon_path=str(ICON_PNG_PATH) if ICON_PNG_PATH.is_file() else "",
+            ico_path=str(ICON_ICO_PATH) if ICON_ICO_PATH.is_file() else "",
             default_theme="dark",
             settings_defaults={
                 "lang": "zh",
@@ -69,6 +83,7 @@ class PocketDeskDesktopApp(DesktopApp):
             ini_filename="pocketdesk_studio.ini",
             show_theme_button=True,
             show_font_button=True,
+            single_instance=expose_external_commands,
         )
 
         self.backend = PocketDeskBackend(start_server=start_server)
@@ -176,6 +191,17 @@ class PocketDeskDesktopApp(DesktopApp):
             show_cancel=False,
         )
 
+        # Bilingual Ctrl+K Command Palette & External Command Bus
+        self._expose_external_commands = bool(expose_external_commands)
+        self.command_palette = CommandPalette(
+            "##PocketDeskCommandPalette",
+            commands=(),
+            ctrl_k_shortcut=True,
+            pinyin_search=True,
+            width=600.0,
+            max_height=380.0,
+        )
+
         # Titlebar Right Toolbar (before imgui-kit's built-in Theme / Font / Window buttons)
         self.topbar_toolbar = Toolbar(
             [
@@ -208,6 +234,12 @@ class PocketDeskDesktopApp(DesktopApp):
                     variant="default",
                 ),
                 IconButton(
+                    "##CmdPaletteBtn",
+                    "search",
+                    self.command_palette.open,
+                    tooltip="命令面板 / Command Palette (Ctrl+K)",
+                ),
+                IconButton(
                     "##RefreshBtn",
                     "refresh",
                     lambda: self.refresh_all(silent=False),
@@ -229,13 +261,21 @@ class PocketDeskDesktopApp(DesktopApp):
             text=lambda: (
                 f"LAN: http://{self.backend.local_ip}:{self.backend.port}"
                 f"   |   USB: adb reverse tcp:{self.backend.port} tcp:{self.backend.port}"
+                f"   |   Ctrl+K"
             ),
             tone=lambda: "ok" if self.backend.server_running else "muted",
             right_items=[lambda: f"{imgui.get_io().framerate:.0f} FPS"],
         )
 
-        # Initial data load
+        # Initial data load & register bilingual commands
         self.refresh_all(silent=True)
+        self.bind_command_palette(
+            self.command_palette,
+            expose_external=self._expose_external_commands,
+            launch_argv=[sys.executable, str(LAUNCHER_PATH)],
+            cwd=str(PC_DIR),
+            app_name="PocketDesk Studio",
+        )
 
     # --- Settings & Localization helpers ---
 
@@ -323,6 +363,367 @@ class PocketDeskDesktopApp(DesktopApp):
 
     def render_modals(self) -> None:
         self.server_modal.render()
+        self.command_palette.render()
+
+    # --- Bilingual Ctrl+K & External Command Bus Catalog ---
+
+    def _rebuild_commands(self) -> None:
+        """Build the full Chinese/English bilingual command list for Ctrl+K and external IPC."""
+        cmds: list[CommandItem] = [
+            # Navigation
+            CommandItem(
+                "tab.slots",
+                "切换标签：按键分配 (1-0) / Switch Tab: Key Slots (1-0)",
+                lambda: self.main_tabs.select("slots"),
+                category="导航 / Navigation",
+                keywords="tab slots keys dashboard 按键 分配 槽位 仪表盘",
+            ),
+            CommandItem(
+                "tab.ai",
+                "切换标签：AI 创作工坊 / Switch Tab: AI Studio",
+                lambda: self.main_tabs.select("ai"),
+                category="导航 / Navigation",
+                keywords="tab ai studio prompt generate 创作 工坊 生成",
+            ),
+            CommandItem(
+                "tab.ai.dash",
+                "AI 工坊：设计仪表盘 (JSON) / AI Studio: Dashboard Designer (JSON)",
+                self._cmd_open_ai_dash,
+                category="导航 / Navigation",
+                keywords="ai json dashboard design 设计 仪表盘",
+            ),
+            CommandItem(
+                "tab.ai.canvas",
+                "AI 工坊：Python 实时动画 / AI Studio: Python Live Canvas",
+                self._cmd_open_ai_canvas,
+                category="导航 / Navigation",
+                keywords="ai python canvas game animation 实时 动画 游戏 长连接",
+            ),
+            CommandItem(
+                "tab.config",
+                "切换标签：配置与快捷键 / Switch Tab: Settings & Macros",
+                lambda: self.main_tabs.select("config"),
+                category="导航 / Navigation",
+                keywords="tab config settings macro weather port 配置 快捷键 宏 天气 端口",
+            ),
+            CommandItem(
+                "tab.layout",
+                "切换标签：JSON 编辑器 / Switch Tab: JSON Editor",
+                lambda: self.main_tabs.select("layout"),
+                category="导航 / Navigation",
+                keywords="tab json editor layout code 编辑 布局 代码",
+            ),
+            # Preview & Page Switching
+            CommandItem(
+                "page.goto",
+                "切换预览页码 (1-9 / 0) / Switch Preview Slot (1-9 / 0)",
+                self._cmd_goto_page,
+                category="预览 / Preview",
+                keywords="page slot switch preview 页码 切换 预览 仪表盘",
+                ask_args=True,
+                args_hint="1-9 or 0",
+            ),
+            CommandItem(
+                "dashboard.preview",
+                "按名称预览仪表盘 / Preview Dashboard by Name",
+                self._cmd_preview_dashboard_arg,
+                category="预览 / Preview",
+                keywords="dashboard preview file json 仪表盘 预览 文件",
+                ask_args=True,
+                args_hint="filename or keyword (e.g. weather / 01_cyber_grid.json)",
+            ),
+            CommandItem(
+                "view.toggle_cycle",
+                "切换自动轮播预览 / Toggle Auto-Cycle Preview",
+                self._toggle_auto_cycle,
+                category="视图 / View",
+                keywords="cycle auto preview carousel 自动 轮播 预览",
+            ),
+            CommandItem(
+                "view.toggle_proc_bar",
+                "切换进程百分比条 / Toggle Process Percentage Bars",
+                self._toggle_proc_bar,
+                category="视图 / View",
+                keywords="process bar cpu toggle 进程 百分比 进度条",
+            ),
+            # Editor Actions
+            CommandItem(
+                "editor.format",
+                "格式化当前 JSON / Format Current JSON",
+                self._cmd_format_json,
+                category="编辑 / Editor",
+                keywords="format pretty json editor 格式化 整理",
+            ),
+            CommandItem(
+                "editor.save",
+                "保存并热重载当前 JSON / Save & Hot-Reload Current JSON",
+                self._save_json_editor,
+                category="编辑 / Editor",
+                shortcut="Ctrl+S",
+                keywords="save reload json hot 保存 热重载",
+            ),
+            CommandItem(
+                "canvas.input",
+                "向实时画布发送按键 / Send Input to Active Live Canvas",
+                self._cmd_canvas_input_arg,
+                category="画布 / Live Canvas",
+                keywords="canvas input game control up down left right ok reset 画布 控制 按键 游戏",
+                ask_args=True,
+                args_hint="up | down | left | right | ok | reset",
+            ),
+            # Macro Runner
+            CommandItem(
+                "macro.run",
+                "执行快捷键宏 / Execute Macro Key",
+                self._cmd_run_macro_arg,
+                category="快捷键宏 / Macros",
+                keywords="macro execute run hotkey shortcut 宏 执行 快捷键",
+                ask_args=True,
+                args_hint="F1..F4, CALL, STAR, POUND, VOL_UP, VOL_DOWN",
+            ),
+            # Server & Connection
+            CommandItem(
+                "app.reload",
+                "刷新所有布局与配置 / Reload All Layouts & Config",
+                lambda: self.refresh_all(silent=False),
+                category="服务 / Server",
+                keywords="reload refresh layouts config 刷新 重载 布局 配置",
+            ),
+            CommandItem(
+                "server.info",
+                "查看服务与连接信息 / Show Server & Connection Info",
+                self.server_modal.open,
+                category="服务 / Server",
+                keywords="server info lan usb adb port 服务 连接 地址 端口",
+            ),
+            CommandItem(
+                "server.open_web",
+                "在浏览器打开 Web Studio / Open Web Studio in Browser",
+                lambda: webbrowser.open(f"http://127.0.0.1:{self.backend.port}/"),
+                category="服务 / Server",
+                keywords="web browser open studio 浏览器 打开 网页",
+            ),
+            CommandItem(
+                "server.copy_lan",
+                "复制局域网服务地址 / Copy LAN Server URL",
+                self._cmd_copy_lan,
+                category="服务 / Server",
+                keywords="copy lan url ip address 复制 局域网 地址",
+            ),
+            CommandItem(
+                "server.copy_adb",
+                "复制 USB (ADB) 转发命令 / Copy USB ADB Reverse Command",
+                self._cmd_copy_adb,
+                category="服务 / Server",
+                keywords="copy usb adb reverse forward 复制 转发 命令",
+            ),
+            # Appearance & Language
+            CommandItem(
+                "app.theme_picker",
+                "打开主题选择器 / Open Theme Picker",
+                self.open_theme_popup,
+                category="外观 / Appearance",
+                keywords="theme color dark light picker 主题 配色 暗色 亮色",
+            ),
+            CommandItem(
+                "theme.set",
+                "切换界面主题 / Switch UI Theme",
+                self._cmd_set_theme_arg,
+                category="外观 / Appearance",
+                keywords="theme switch dark light nord dracula 主题 切换",
+                ask_args=True,
+                args_hint="dark | light | nord | dracula | ocean | ...",
+            ),
+            CommandItem(
+                "app.fonts",
+                "打开字体设置 / Open Font Settings",
+                self.fonts.open_modal,
+                category="外观 / Appearance",
+                keywords="font size mono cjk settings 字体 字号 设置",
+            ),
+            CommandItem(
+                "lang.zh",
+                "切换语言：中文 / Switch Language: Chinese",
+                lambda: self._cmd_set_lang("zh"),
+                category="语言 / Language",
+                keywords="language chinese zh 语言 中文 简体",
+            ),
+            CommandItem(
+                "lang.en",
+                "切换语言：English / Switch Language: English",
+                lambda: self._cmd_set_lang("en"),
+                category="语言 / Language",
+                keywords="language english en 语言 英文 英语",
+            ),
+            CommandItem(
+                "lang.ja",
+                "切换语言：日本語 / Switch Language: Japanese",
+                lambda: self._cmd_set_lang("ja"),
+                category="语言 / Language",
+                keywords="language japanese ja 语言 日语 日本語",
+            ),
+            CommandItem(
+                "app.quit",
+                "退出 PocketDesk Studio / Quit PocketDesk Studio",
+                self.request_exit,
+                category="应用 / Application",
+                keywords="quit exit close 退出 关闭",
+            ),
+        ]
+
+        # Dynamic slot shortcuts (Keys 1..9, 0)
+        for idx, spec in enumerate(self.layouts[:10]):
+            page_num = idx + 1
+            key_lbl = "0" if page_num == 10 else str(page_num)
+            name_zh = resolve_i18n(spec.get("name"), "zh")
+            name_en = resolve_i18n(spec.get("name"), "en")
+            bi_name = name_zh if name_zh == name_en else f"{name_zh} / {name_en}"
+            cmds.append(
+                CommandItem(
+                    f"page.slot.{key_lbl}",
+                    f"预览按键 [{key_lbl}]：{bi_name} / Preview Slot [{key_lbl}]",
+                    lambda p=page_num: self._select_page(p),
+                    category="预览 / Preview",
+                    keywords=f"slot key page {key_lbl} {name_zh} {name_en} 按键 预览 仪表盘",
+                )
+            )
+
+        # Dynamic Python 30FPS Live Canvas Apps
+        for app_info in self.canvas_apps:
+            app_name = str(app_info.get("name", "")).strip()
+            if not app_name:
+                continue
+            cmds.append(
+                CommandItem(
+                    f"canvas.stream.{app_name}",
+                    f"运行实时画布：{app_name} / Stream Live Canvas: {app_name}",
+                    lambda a=app_name: self._preview_canvas_app(a),
+                    category="画布 / Live Canvas",
+                    keywords=f"canvas stream python game live {app_name} 画布 实时 动画 游戏",
+                )
+            )
+
+        # Dynamic Macros
+        for k in KEY_ORDER:
+            m = self.cfg_keys.get(k)
+            if not m:
+                continue
+            lbl = m.get("label") or k
+            cmds.append(
+                CommandItem(
+                    f"macro.run.{k}",
+                    f"执行宏 [{k}]：{lbl} / Run Macro [{k}]: {lbl}",
+                    lambda key=k: self._execute_macro_with_toast(key),
+                    category="快捷键宏 / Macros",
+                    keywords=f"macro key {k} {lbl} {m.get('target', '')} 宏 快捷键 执行",
+                )
+            )
+
+        self.command_palette.set_commands(cmds)
+        if self._expose_external_commands:
+            self.sync_external_commands()
+
+    def _select_page(self, page_num: int) -> None:
+        if not self.layouts:
+            return
+        self.preview_override_spec = None
+        self.current_page = max(1, min(len(self.layouts), int(page_num)))
+
+    def _execute_macro_with_toast(self, key: str) -> None:
+        ok, _lbl, msg = self.backend.execute_macro(key)
+        self.toast(f"[{key}] {msg}", "ok" if ok else "err")
+
+    def _cmd_open_ai_dash(self) -> None:
+        self.ai_mode = "dash"
+        self.main_tabs.select("ai")
+
+    def _cmd_open_ai_canvas(self) -> None:
+        self.ai_mode = "canvas"
+        self.main_tabs.select("ai")
+
+    def _cmd_goto_page(self, ctx: CommandContext) -> None:
+        raw = (ctx.args or "").strip()
+        if raw == "0":
+            self._select_page(10)
+        elif raw.isdigit() and 1 <= int(raw) <= 10:
+            self._select_page(int(raw))
+        else:
+            self.toast("请提供页码 1-9 或 0 / Specify slot 1-9 or 0", "warn")
+
+    def _cmd_preview_dashboard_arg(self, ctx: CommandContext) -> None:
+        q = (ctx.args or "").strip().lower()
+        if not q:
+            self.toast("请提供仪表盘名称或关键词 / Provide dashboard name or keyword", "warn")
+            return
+        for d in self.dash_files:
+            fn = d["file"]
+            n_zh = resolve_i18n(d["name"], "zh").lower()
+            n_en = resolve_i18n(d["name"], "en").lower()
+            if q == fn.lower() or q in fn.lower() or q in n_zh or q in n_en:
+                _, obj = self.backend.read_dashboard_file(fn)
+                if obj:
+                    self.preview_override_spec = obj
+                    self.preview_override_title = f"{self._t('preview_lbl')}: {fn}"
+                    self.toast(f"预览 / Preview: {fn}", "ok")
+                    return
+        self.toast(f"未找到仪表盘 / Dashboard not found: {ctx.args}", "err")
+
+    def _cmd_canvas_input_arg(self, ctx: CommandContext) -> None:
+        action = (ctx.args or "").strip().lower()
+        spec = self._active_spec()
+        rc_app, _ = self._active_remote_canvas_app(spec)
+        if not rc_app:
+            self.toast("当前未运行 Python 实时画布 / No active Python live canvas", "warn")
+            return
+        if action not in ("up", "down", "left", "right", "ok", "reset"):
+            self.toast("支持按键 / Valid actions: up, down, left, right, ok, reset", "warn")
+            return
+        ok = self.backend.send_canvas_input(rc_app, action)
+        self.toast(f"{rc_app} <- {action}", "ok" if ok else "err")
+
+    def _cmd_run_macro_arg(self, ctx: CommandContext) -> None:
+        key = (ctx.args or "").strip().upper()
+        if not key:
+            self.toast("请提供宏按键 / Specify macro key (e.g. F1)", "warn")
+            return
+        self._execute_macro_with_toast(key)
+
+    def _cmd_format_json(self) -> None:
+        try:
+            obj = json.loads(self.json_editor.text)
+            self.json_editor.set_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", mark_clean=False)
+            self.json_status = "Formatted OK"
+            self.json_status_ok = True
+            self.toast("JSON 已格式化 / JSON Formatted", "ok")
+        except Exception as e:
+            self.json_status = f"JSON Error: {e}"
+            self.json_status_ok = False
+            self.toast(self.json_status, "err")
+
+    def _cmd_copy_lan(self) -> None:
+        url = f"http://{self.backend.local_ip}:{self.backend.port}/"
+        copy_text(url)
+        self.toast(f"{self._t('copied')}: {url}", "ok")
+
+    def _cmd_copy_adb(self) -> None:
+        cmd = f"adb reverse tcp:{self.backend.port} tcp:{self.backend.port}"
+        copy_text(cmd)
+        self.toast(f"{self._t('copied')}: {cmd}", "ok")
+
+    def _cmd_set_theme_arg(self, ctx: CommandContext) -> None:
+        name = (ctx.args or "").strip().lower()
+        available = list_themes()
+        if name in available:
+            self.request_theme(name)
+            self.toast(f"主题 / Theme: {name}", "ok")
+        else:
+            self.open_theme_popup()
+
+    def _cmd_set_lang(self, code: str) -> None:
+        if code in LANG_CODES:
+            self.settings.set("lang", code)
+            self.save_settings()
+            self.toast(f"语言 / Language: {code.upper()}", "ok")
 
     # --- Data Loading ---
 
@@ -362,6 +763,7 @@ class PocketDeskDesktopApp(DesktopApp):
             self.load_dash_into_editor(self.dash_files[0]["file"], preview=False)
 
         self.ai_dash_filename = f"{len(self.dash_files) + 1:02d}_ai_custom.json"
+        self._rebuild_commands()
         if not silent:
             self.toast(f"{self._t('refresh')} OK ({len(self.dash_files)})", "ok")
 
@@ -812,6 +1214,8 @@ class PocketDeskDesktopApp(DesktopApp):
                             entry.pop("linux_target", None)
                         cfg["keys"][k] = entry
                     ok, msg = self.backend.save_config(cfg)
+                    if ok:
+                        self._rebuild_commands()
                     self.toast(self._t("saved") if ok else msg, "ok" if ok else "err")
 
         imgui.dummy(imgui.ImVec2(0, 4))
@@ -896,15 +1300,7 @@ class PocketDeskDesktopApp(DesktopApp):
             self.json_editor.redo()
         imgui.same_line()
         if imgui.button(self._t("btn_format_json")):
-            try:
-                obj = json.loads(self.json_editor.text)
-                self.json_editor.set_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", mark_clean=False)
-                self.json_status = "Formatted OK"
-                self.json_status_ok = True
-            except Exception as e:
-                self.json_status = f"JSON Error: {e}"
-                self.json_status_ok = False
-                self.toast(self.json_status, "err")
+            self._cmd_format_json()
         imgui.same_line()
         if imgui.button(self._t("btn_live_preview")):
             try:
